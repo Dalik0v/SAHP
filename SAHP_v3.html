@@ -103,6 +103,27 @@ body{margin:0;background:var(--bg);color:var(--text);
 .mc-txt{flex:1;font-size:14px}
 .mc-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#111;font-weight:600;
   padding:10px 16px;border-radius:10px;z-index:120;display:none;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+
+.ust-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.ust-mode{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-size:14px}
+.ust-mode.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+.ust-doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;line-height:1.6}
+.ust-doc h2{font-size:17px;color:var(--accent);margin:22px 0 10px;letter-spacing:.02em}
+.ust-doc h2:first-child{margin-top:0}
+.ust-doc h3{font-size:14.5px;color:var(--accent2);margin:16px 0 6px}
+.ust-doc p{margin:0 0 10px}
+.ust-doc p b{color:var(--accent2)}
+.ust-doc ul{margin:-4px 0 12px;padding-left:22px}
+.ust-doc li{margin:3px 0}
+.ust-ver{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.ust-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px}
+.ust-nav button{padding:10px 16px;border-radius:10px;border:none;background:var(--accent);color:#111;font-weight:700;font-size:14px;cursor:pointer}
+.ust-nav button:disabled{opacity:.35;cursor:default}
+.ust-nav span{color:var(--muted);font-size:13px}
+.ust-dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ust-dot{min-width:30px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);cursor:pointer;font-size:13px}
+.ust-dot.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.exp-btn{background:none;border:1px solid var(--line);color:var(--accent2);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;margin-left:8px}
 </style>
 </head>
 <body>
@@ -198,6 +219,7 @@ function render(){
   const info = document.getElementById('info');
   if (curTab === 'test'){ info.textContent = ''; list.innerHTML = quizHtml(); return; }
   if (curTab === 'macros'){ info.textContent = ''; list.innerHTML = macrosHtml(); return; }
+  if (curTab === 'ust' && !query.trim()){ info.textContent = ''; list.innerHTML = ustHtml(); return; }
   let items;
   if (curTab === 'all') items = DATA;
   else if (curTab === 'fav') items = DATA.filter(it => it.t==='art' && favs[it.id]);
@@ -218,7 +240,8 @@ function render(){
     out.push(it);
   }
   const arts = out.filter(it=>it.t==='art').length;
-  info.textContent = 'Показано статей: '+arts+(query?' (по запросу «'+query+'»)':'');
+  info.innerHTML = esc('Показано статей: '+arts+(query?' (по запросу «'+query+'»)':''))
+    + (arts ? '<button class="exp-btn" onclick="expandAll(true)">Развернуть все</button><button class="exp-btn" onclick="expandAll(false)">Свернуть</button>' : '');
   if (!arts){
     list.innerHTML = curTab==='fav'
       ? '<div class="empty">Мои статьи пусты.<br>Откройте статью и нажмите ★ рядом с номером — она сохранится здесь.</div>'
@@ -560,6 +583,58 @@ function macrosHtml(){
   });
   return h;
 }
+
+
+/* ===== Устав: сплошной текст и чтение по разделам ===== */
+let ustMode = 'all', ustIdx = 0;
+try { ustMode = localStorage.getItem('sahp-ust-mode') || 'all'; ustIdx = +(localStorage.getItem('sahp-ust-idx') || 0); } catch(e) {}
+function ustSections(){
+  const secs = []; let cur = null;
+  DATA.forEach(it => {
+    if (it.t==='sep' && it.kind==='Глава' && /^Раздел /.test(it.txt)){ cur = {title: it.txt.replace(/^Раздел /,''), parts: []}; secs.push(cur); return; }
+    if (!cur) return;
+    if (it.t==='sep' && it.kind==='Глава') { cur.parts.push({h3: it.txt.replace(/^·\s*/,'')}); return; }
+    if (it.t==='art' && it.code==='ust') cur.parts.push({art: it});
+  });
+  return secs;
+}
+function ustArtHtml(a){
+  let h = '', list = [];
+  const flush = () => { if (list.length){ h += '<ul>'+list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'; list = []; } };
+  a.body.forEach((l, k) => {
+    if (k===0){ const m = l.match(/^(\d+\.\d+\.)\s*(.*)$/); h += '<p><b>'+esc(m?m[1]:'')+'</b> '+esc(m?m[2]:l)+'</p>'; return; }
+    if (/^—\s*/.test(l)) { list.push(l.replace(/^—\s*/,'')); return; }
+    list.push(l);
+  });
+  flush();
+  return '<div data-id="'+a.id+'">'+h+'</div>';
+}
+function ustSectionHtml(sec){
+  return '<h2>'+esc(sec.title)+'</h2>' + sec.parts.map(p => p.h3 ? '<h3>'+esc(p.h3)+'</h3>' : ustArtHtml(p.art)).join('');
+}
+function ustHtml(){
+  const secs = ustSections();
+  if (ustIdx >= secs.length) ustIdx = 0;
+  let h = '<div class="ust-bar">'
+    + '<button class="ust-mode'+(ustMode==='all'?' on':'')+'" onclick="ustSetMode(\'all\')">📄 Весь устав</button>'
+    + '<button class="ust-mode'+(ustMode==='step'?' on':'')+'" onclick="ustSetMode(\'step\')">📖 Читать по разделам</button></div>';
+  h += '<div class="ust-doc"><div class="ust-ver">Устав SAHP · редакция от 18.12.2026</div>';
+  if (ustMode==='all'){
+    h += secs.map(ustSectionHtml).join('');
+  } else {
+    h += '<div class="ust-dots">' + secs.map((s,k)=>'<button class="ust-dot'+(k===ustIdx?' on':'')+'" title="'+esc(s.title)+'" onclick="ustGo('+k+')">'+(k+1)+'</button>').join('') + '</div>';
+    h += ustSectionHtml(secs[ustIdx]);
+    h += '<div class="ust-nav"><button '+(ustIdx===0?'disabled':'')+' onclick="ustGo('+(ustIdx-1)+')">← Назад</button>'
+      + '<span>Раздел '+(ustIdx+1)+' из '+secs.length+'</span>'
+      + '<button '+(ustIdx===secs.length-1?'disabled':'')+' onclick="ustGo('+(ustIdx+1)+')">Далее →</button></div>';
+  }
+  return h + '</div>';
+}
+function ustSetMode(m){ ustMode = m; try{localStorage.setItem('sahp-ust-mode',m);}catch(e){} render(); }
+function ustGo(k){ ustIdx = k; try{localStorage.setItem('sahp-ust-idx',k);}catch(e){} render(); window.scrollTo(0,0); }
+
+/* Развернуть / свернуть все статьи в списке */
+function expandAll(open){ document.querySelectorAll('#list .card').forEach(c => c.classList.toggle('open', open)); }
 
 render();
 </script>

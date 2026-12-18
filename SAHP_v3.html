@@ -56,6 +56,28 @@ body{margin:0;background:var(--bg);color:var(--text);
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99;display:none;align-items:center;justify-content:center;cursor:zoom-out}
 #lb img{max-width:96vw;max-height:96vh;border-radius:8px}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.qz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-bottom:10px}
+.qz-bar{height:6px;background:var(--badge);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qz-bar i{display:block;height:100%;background:var(--accent)}
+.qz-lives{font-size:16px;letter-spacing:2px}
+.qz-kind{font-size:12px;color:var(--accent2);margin-bottom:4px}
+.qz-q{font-size:16px;font-weight:600;margin-bottom:14px;white-space:pre-wrap}
+.qz-opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 13px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14.5px;cursor:pointer;line-height:1.4}
+.qz-opt:hover:not(:disabled){border-color:var(--accent2)}
+.qz-opt:disabled{cursor:default}
+.qz-opt.ok{border-color:#2fa84f;background:rgba(47,168,79,.18)}
+.qz-opt.bad{border-color:#d9443a;background:rgba(217,68,58,.18)}
+.qz-fb{margin:10px 0 4px;font-size:14px}
+.qz-fb.ok{color:#2fa84f}.qz-fb.bad{color:#d9443a}
+.qz-btn{margin-top:12px;padding:11px 18px;border-radius:10px;border:none;background:var(--accent);color:#111;
+  font-weight:700;font-size:15px;cursor:pointer}
+.qz-btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600;margin-left:6px}
+.qz-big{font-size:22px;font-weight:700;margin:4px 0 6px}
+.qz-rev{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.qz-rev div{margin:10px 0;font-size:13.5px}
+.qz-rev .w{color:#d9443a}.qz-rev .r{color:#2fa84f}
 </style>
 </head>
 <body>
@@ -95,7 +117,8 @@ const TABS = [
   {id:'upk', label:'УПК'},
   {id:'ak', label:'АК'},
   {id:'ter', label:'Закон о территориях'},
-  {id:'fav', label:'Мои статьи'}
+  {id:'fav', label:'Мои статьи'},
+  {id:'test', label:'📝 Тест'}
 ];
 let curTab = 'all', query = '';
 let favs = {};
@@ -146,6 +169,7 @@ function matches(it){
 function render(){
   const list = document.getElementById('list');
   const info = document.getElementById('info');
+  if (curTab === 'test'){ info.textContent = ''; list.innerHTML = quizHtml(); return; }
   let items;
   if (curTab === 'all') items = DATA;
   else if (curTab === 'fav') items = DATA.filter(it => it.t==='art' && favs[it.id]);
@@ -205,6 +229,135 @@ function applyTheme(){
   document.documentElement.setAttribute('data-theme', theme);
   themeBtn.textContent = theme==='dark' ? '🌙' : '☀️';
 }
+/* ===== ТЕСТ: 20 случайных вопросов, можно ошибиться 3 раза ===== */
+const QUIZ_LEN = 20, QUIZ_MAX_MISTAKES = 3;
+const CODE_SHORT = {uk_obsch:'УК (Общая)', uk_osob:'УК', dk_obsch:'ДК (Общая)', dk_osob:'ДК', upk:'УПК', ak:'АК', ter:'ЗТ'};
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const STAR_RE = /^★+$/;
+
+function qzDesc(a){
+  let t = a.title.replace(/^[★\s]+/,'').replace(/^\[[^\]]*\]\.?\s*/,'').trim();
+  if (t.length < 8){
+    const l = a.body.find(x => !/^Наказание/i.test(x) && x.indexOf('@IMG|')!==0);
+    if (l) t = l.replace(/^\d+(\.\d+)*\.?\s*/,'').trim();
+  }
+  t = t.replace(/[,;:]\s*$/,'');
+  return t.length > 260 ? t.slice(0,257)+'…' : t;
+}
+function qzPen(a){
+  const l = a.body.find(x => /^Наказание:/i.test(x));
+  if (!l) return '';
+  return l.replace(/^Наказание:\s*/i,'').replace(/\s*\(См\.[^)]*\)\.?/i,'').replace(/\.\s*$/,'').trim();
+}
+function qzPick(correct, pool, n){
+  const others = shuffle([...new Set(pool)].filter(x => x !== correct)).slice(0, n);
+  return others.length < n ? null : shuffle([correct, ...others]);
+}
+
+function buildQuestions(){
+  const arts = DATA.filter(it => it.t==='art');
+  const byCode = {};
+  arts.forEach(a => (byCode[a.code] = byCode[a.code] || []).push(a));
+  const penPool = {};
+  arts.forEach(a => { const p = qzPen(a); if (p) (penPool[a.code] = penPool[a.code] || []).push(p); });
+  const cand = [];
+  arts.forEach(a => {
+    const d = qzDesc(a);
+    if (d.length < 8) return;
+    const ref = CODE_SHORT[a.code]+' '+a.num;
+    // 1) какая статья
+    const nums = (byCode[a.code]||[]).map(x => CODE_SHORT[x.code]+' '+x.num);
+    const o1 = qzPick(ref, nums, 3);
+    if (o1) cand.push({id:a.id, kind:'Найди статью', q:'Какая статья: «'+d+'»?', opts:o1, ans:ref});
+    // 2) наказание
+    const p = qzPen(a);
+    if (p && penPool[a.code]){
+      const o2 = qzPick(p, penPool[a.code], 3);
+      if (o2) cand.push({id:a.id, kind:'Наказание', q:'Какое наказание по '+ref+': «'+d+'»?', opts:o2, ans:p});
+    }
+    // 3) уровень розыска
+    const st = (a.stars||[]).filter(s => STAR_RE.test(s));
+    if (st.length === 1){
+      const o3 = qzPick(st[0], ['★','★★','★★★','★★★★','★★★★★'], 3);
+      if (o3) cand.push({id:a.id, kind:'Уровень розыска', q:'Сколько звёзд розыска по '+ref+': «'+d+'»?', opts:o3, ans:st[0]});
+    }
+  });
+  // по одному вопросу на статью, чтобы не повторялись
+  const used = new Set(), out = [];
+  for (const c of shuffle(cand)){
+    if (used.has(c.id)) continue;
+    used.add(c.id); out.push(c);
+    if (out.length === QUIZ_LEN) break;
+  }
+  return out;
+}
+
+let quiz = null; // {qs, i, mistakes, answered, wrong:[]}
+function quizStart(){ quiz = {qs:buildQuestions(), i:0, mistakes:0, answered:null, wrong:[]}; render(); window.scrollTo(0,0); }
+function quizAnswer(k){
+  if (!quiz || quiz.answered !== null) return;
+  const q = quiz.qs[quiz.i];
+  if (q.opts[k] !== q.ans){ quiz.mistakes++; quiz.wrong.push({q, picked:q.opts[k]}); }
+  quiz.i++;
+  render(); window.scrollTo(0,0);
+}
+function quizNext(){
+  quiz.i++; quiz.answered = null;
+  render(); window.scrollTo(0,0);
+}
+function quizOpenArticle(id){
+  const it = DATA.find(x => x.id===id); if (!it) return;
+  document.getElementById('q').value = (CODE_SHORT[it.code].split(' ')[0])+' '+it.num;
+  query = document.getElementById('q').value;
+  curTab = it.code;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===curTab));
+  render();
+  const c = document.querySelector('.card[data-id="'+id+'"]'); if (c) c.classList.add('open');
+}
+
+function quizHtml(){
+  const lives = n => '❤️'.repeat(Math.max(0,QUIZ_MAX_MISTAKES-n)) + '🖤'.repeat(Math.min(n,QUIZ_MAX_MISTAKES));
+  if (!quiz){
+    return '<div class="quiz"><div class="qz-big">📝 Тест по законодательству</div>'
+      + '<div>'+QUIZ_LEN+' случайных вопросов по УК, ДК, УПК и АК: найти статью, назвать наказание или уровень розыска.</div>'
+      + '<div style="margin-top:6px">Можно ошибиться <b>'+QUIZ_MAX_MISTAKES+' раза</b>. '+(QUIZ_MAX_MISTAKES+1)+'-я ошибка — тест не сдан.</div>'
+      + '<div style="color:var(--muted);font-size:13px;margin-top:6px">Каждый новый запуск — новый набор вопросов.</div>'
+      + '<button class="qz-btn" onclick="quizStart()">Начать тест</button></div>';
+  }
+  const failed = quiz.mistakes > QUIZ_MAX_MISTAKES;
+  const done = quiz.i >= quiz.qs.length || failed;
+  if (done){
+    const right = quiz.qs.slice(0, quiz.i).length - quiz.wrong.length;
+    let h = '<div class="quiz"><div class="qz-big">'+(failed?'❌ Тест не сдан':'✅ Тест сдан!')+'</div>'
+      + '<div>Правильных ответов: <b>'+right+'</b> из '+quiz.i+(failed?' (тест остановлен на '+quiz.i+'-м вопросе)':'')+'. Ошибок: <b>'+quiz.wrong.length+'</b>.</div>';
+    if (quiz.wrong.length){
+      h += '<div class="qz-rev"><b>Разбор ошибок:</b>' + quiz.wrong.map(w =>
+        '<div>'+esc(w.q.q)+'<br><span class="w">Твой ответ: '+esc(w.picked)+'</span><br><span class="r">Правильно: '+esc(w.q.ans)+'</span>'
+        + ' · <a href="#" onclick="quizOpenArticle(\''+w.q.id+'\');return false" style="color:var(--accent2)">открыть статью</a></div>').join('') + '</div>';
+    }
+    return h + '<button class="qz-btn" onclick="quizStart()">Пройти ещё раз</button></div>';
+  }
+  const q = quiz.qs[quiz.i], a = quiz.answered;
+  let h = '<div class="quiz"><div class="qz-top"><span>Вопрос '+(quiz.i+1)+' из '+quiz.qs.length+'</span>'
+    + '<span class="qz-lives" title="Оставшиеся ошибки">'+lives(quiz.mistakes)+'</span></div>'
+    + '<div class="qz-bar"><i style="width:'+(100*quiz.i/quiz.qs.length)+'%"></i></div>'
+    + '<div class="qz-kind">'+esc(q.kind)+'</div><div class="qz-q">'+esc(q.q)+'</div>';
+  q.opts.forEach((o,k) => {
+    let cls = '';
+    if (a !== null){ if (o===q.ans) cls=' ok'; else if (k===a) cls=' bad'; }
+    h += '<button class="qz-opt'+cls+'" '+(a!==null?'disabled':'')+' onclick="quizAnswer('+k+')">'+esc(o)+'</button>';
+  });
+  if (a !== null){
+    const ok = q.opts[a]===q.ans;
+    const left = QUIZ_MAX_MISTAKES - quiz.mistakes;
+    h += '<div class="qz-fb '+(ok?'ok':'bad')+'">'+(ok?'Верно!':'Неверно. Правильный ответ: '+esc(q.ans)
+      + (left>=0 ? ' · осталось ошибок: '+left : ' · лимит ошибок превышен'))+'</div>';
+    const last = quiz.i === quiz.qs.length-1 || quiz.mistakes > QUIZ_MAX_MISTAKES;
+    h += '<button class="qz-btn" onclick="quizNext()">'+(last?'Результат':'Далее →')+'</button>';
+  }
+  return h + '</div>';
+}
+
 render();
 </script>
 <div id="lb" onclick="this.style.display='none'"><img id="lbimg" alt=""></div>

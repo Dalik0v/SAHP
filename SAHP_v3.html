@@ -225,7 +225,7 @@ const TABS = [
 let curTab = 'all', query = '';
 // Сезон оформления: 'winter' — снег, снежки, Дед Мороз; 'summer' — сакура, кокосы, Дед Мороз в отпуске
 let season = 'winter';
-try { season = localStorage.getItem('sahp-season') || (localStorage.getItem('sahp-snow') === 'off' ? 'summer' : 'winter'); } catch(e) {}
+try { season = localStorage.getItem('sahp-season') || 'winter'; } catch(e) {}
 const isSummer = () => season === 'summer';
 let favs = {};
 try { favs = JSON.parse(localStorage.getItem('sahp-fav') || '{}'); } catch(e) {}
@@ -1200,7 +1200,7 @@ render();
   function apply(){
     btn.textContent = isSummer() ? '🌸' : '❄️';
     btn.title = isSummer() ? 'Лето: сакура и кокосы (нажми — зима)' : 'Зима: снег и снежки (нажми — лето)';
-    (!reduce && !document.hidden) ? start() : stop();
+    !document.hidden ? start() : stop();
   }
   btn.onclick = () => {
     season = isSummer() ? 'winter' : 'summer';

@@ -126,6 +126,28 @@ body{margin:0;background:var(--bg);color:var(--text);
 .exp-btn{background:none;border:1px solid var(--line);color:var(--accent2);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;margin-left:8px}
 .money{color:#e5484d;font-weight:700}
 html[data-theme="light"] .money{color:#c62828}
+
+.ai-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.ai-title{font-size:19px;font-weight:700}
+.ai-sub{color:var(--muted);font-size:13px;margin:4px 0 12px}
+.ai-row{display:flex;gap:8px}
+.ai-in{flex:1;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:15px;outline:none;resize:none;font-family:inherit;min-height:46px}
+.ai-in:focus{border-color:var(--accent2)}
+.ai-send{padding:0 16px;border-radius:10px;border:none;background:var(--accent);color:#111;font-weight:700;font-size:15px;cursor:pointer}
+.ai-send:disabled{opacity:.5;cursor:default}
+.ai-ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ai-ex button{font-size:12.5px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);cursor:pointer}
+.ai-msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.ai-q{font-weight:600;margin-bottom:8px}
+.ai-q::before{content:'❓ '}
+.ai-a{white-space:pre-wrap;line-height:1.55}
+.ai-a a{color:var(--accent2);font-weight:600;text-decoration:none;border-bottom:1px dashed var(--accent2);cursor:pointer}
+.ai-err{color:#e5484d}
+.ai-src{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.ai-src a{font-size:12px;padding:3px 8px;border-radius:7px;background:var(--badge);color:var(--muted);cursor:pointer;text-decoration:none}
+.ai-dots::after{content:'…';animation:aidots 1s steps(3,end) infinite}
+@keyframes aidots{0%{content:'.'}33%{content:'..'}66%{content:'...'}}
+.ai-note{color:var(--muted);font-size:12px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -168,7 +190,8 @@ const TABS = [
   {id:'ust', label:'📘 Устав'},
   {id:'fav', label:'Мои статьи'},
   {id:'test', label:'📝 Тест'},
-  {id:'macros', label:'⌨️ Макросы'}
+  {id:'macros', label:'⌨️ Макросы'},
+  {id:'ai', label:'🤖 Спросить ИИ'}
 ];
 let curTab = 'all', query = '';
 let favs = {};
@@ -223,6 +246,7 @@ function render(){
   const info = document.getElementById('info');
   if (curTab === 'test'){ info.textContent = ''; list.innerHTML = quizHtml(); return; }
   if (curTab === 'macros'){ info.textContent = ''; list.innerHTML = macrosHtml(); return; }
+  if (curTab === 'ai'){ info.textContent = ''; list.innerHTML = aiHtml(); return; }
   if (curTab === 'ust' && !query.trim()){ info.textContent = ''; list.innerHTML = ustHtml(); return; }
   let items;
   if (curTab === 'all') items = DATA;
@@ -639,6 +663,51 @@ function ustGo(k){ ustIdx = k; try{localStorage.setItem('sahp-ust-idx',k);}catch
 
 /* Развернуть / свернуть все статьи в списке */
 function expandAll(open){ document.querySelectorAll('#list .card').forEach(c => c.classList.toggle('open', open)); }
+
+
+/* ===== ИИ-помощник (Groq · Qwen) — отвечает только по статьям сайта ===== */
+let aiChat = [], aiDraft = '', aiBusy = false;
+const AI_EXAMPLES = ['Сколько звёзд за угон гос. машины?', 'Кто может выдать выговор?', 'Штраф за ложный вызов?', 'Сроки погашения строгого выговора?'];
+function aiAnswerHtml(m){
+  const map = {}; (m.sources||[]).forEach(s => map[s.ref] = s.id);
+  let h = money(esc(m.answer||''));
+  h = h.replace(/\[([^\[\]]{2,40})\]/g, (all, ref) => map[ref]
+    ? '<a onclick="quizOpenArticle(\''+map[ref]+'\')">'+ref+'</a>' : '<b>'+ref+'</b>');
+  return h;
+}
+function aiHtml(){
+  let h = '<div class="ai-box"><div class="ai-title">🤖 Спросить ИИ</div>'
+    + '<div class="ai-sub">Отвечает только по законам и Уставу с этого сайта и даёт ссылки на статьи.</div>'
+    + '<div class="ai-row"><textarea id="aiIn" class="ai-in" rows="1" maxlength="300" placeholder="Например: какое наказание за взятку?" '
+    + 'oninput="aiDraft=this.value" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();aiAsk()}">'+esc(aiDraft)+'</textarea>'
+    + '<button class="ai-send" onclick="aiAsk()" '+(aiBusy?'disabled':'')+'>➤</button></div>';
+  if (!aiChat.length) h += '<div class="ai-ex">' + AI_EXAMPLES.map(e => '<button onclick="aiAsk(\''+e.replace(/'/g,"\\'")+'\')">'+esc(e)+'</button>').join('') + '</div>';
+  h += '<div class="ai-note">ИИ может ошибаться — проверяй по ссылкам на статьи. Лимит: несколько вопросов в минуту.</div></div>';
+  aiChat.slice().reverse().forEach(m => {
+    h += '<div class="ai-msg"><div class="ai-q">'+esc(m.q)+'</div>';
+    if (m.loading) h += '<div class="ai-a" style="color:var(--muted)">Ищу в законах<span class="ai-dots"></span></div>';
+    else if (m.error) h += '<div class="ai-a ai-err">'+esc(m.error)+'</div>';
+    else h += '<div class="ai-a">'+aiAnswerHtml(m)+'</div>';
+    if (!m.loading && m.sources && m.sources.length)
+      h += '<div class="ai-src">' + m.sources.slice(0,6).map(s => '<a onclick="quizOpenArticle(\''+s.id+'\')">'+esc(s.ref)+'</a>').join('') + '</div>';
+    h += '</div>';
+  });
+  return h;
+}
+async function aiAsk(text){
+  const q = String(text || aiDraft).trim();
+  if (!q || aiBusy) return;
+  aiBusy = true; aiDraft = '';
+  const m = {q, loading:true}; aiChat.push(m); render();
+  try {
+    const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
+    let j = {}; try { j = await r.json(); } catch(e) {}
+    if (!r.ok) { m.error = j.error || ('Ошибка '+r.status); m.sources = j.sources; }
+    else { m.answer = j.answer; m.sources = j.sources; }
+  } catch(e) { m.error = 'Нет связи с сервером. ИИ работает только на сайте (Vercel), а не в файле на компьютере.'; }
+  m.loading = false; aiBusy = false;
+  if (curTab === 'ai') { render(); const el = document.getElementById('aiIn'); if (el) el.focus(); }
+}
 
 render();
 </script>

@@ -9,7 +9,7 @@
 A cheat sheet for **SAHP (San Andreas Highway Patrol)** officers on the **NovaRP** roleplay server in **GTA 5**.
 It collects every San Andreas state law an officer needs on duty and for the exam, plus a built-in test to practise with.
  
-🔗 **Website:** https://sahpnovarp.vercel.app
+🔗 **Website:** https://sahpnovarp.vercel.app/SAHP_v3.html
  
  
 ### What's inside
@@ -71,7 +71,7 @@ Every commit to `main` is deployed to Vercel automatically.
 Шпаргалка для сотрудников **SAHP (San Andreas Highway Patrol)** на RP-сервере **NovaRP** в **GTA 5**.
 Здесь собраны все законы штата San Andreas, которые нужны на службе и на экзамене, а встроенный тест помогает к нему подготовиться.
  
-🔗 **Сайт:** https://sahpnovarp.vercel.app
+🔗 **Сайт:** https://sahpnovarp.vercel.app/SAHP_v3.html
  
 ### Что внутри
  

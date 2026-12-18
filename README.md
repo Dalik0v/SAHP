@@ -43,6 +43,17 @@ It collects every San Andreas state law an officer needs on duty and for the exa
 - you can make **3 mistakes** (❤️❤️❤️); the 4th mistake means you fail;
 - at the end you get a **review of your mistakes** with the correct answers and a link to each article.
 
+### 🤖 AI Assistant
+
+A built-in AI helper (Qwen via Groq) that answers your questions **using only the laws and the SAHP Charter on this site**:
+
+- ask in plain words: *"How many stars for stealing a government car?"*, *"Who can issue a reprimand?"*, *"What's the fine for a false call?"*;
+- every answer comes with **links to the exact articles** ([УК 10.5], [Устав 7.4]); tap one to open the article;
+- if the site has no answer, it says so instead of making things up;
+- handy on duty, before the exam, or when you're not sure which article applies.
+
+> AI can make mistakes — always check the linked article. Free usage has limits: a few questions per minute per person and a shared daily limit for the whole site.
+
 ### ⌨️ Macros
 
 A ready-made SAHP macro profile in **GRM1** format (8 macros: Badge, Search, Arrest, Wanted, incar/out, Miranda, Megaphone, Fine):
@@ -95,6 +106,17 @@ Macros: [Nova RP Pedia](https://space.layero.app/macros.html) (space.ru), used w
 - остальные по законам: *найди статью*, *какое наказание*, *сколько звёзд розыска*;
 - можно ошибиться **3 раза** (❤️❤️❤️), после 4-й ошибки тест не сдан;
 - в конце показывается **разбор ошибок** с правильными ответами и ссылкой на статью.
+
+### 🤖 ИИ-помощник
+
+Встроенный ИИ (Qwen через Groq), который отвечает на вопросы **только по законам и Уставу SAHP с этого сайта**:
+
+- спрашивай простыми словами: *«Сколько звёзд за угон гос. машины?»*, *«Кто может выдать выговор?»*, *«Какой штраф за ложный вызов?»*;
+- к каждому ответу прикладываются **ссылки на нужные статьи** ([УК 10.5], [Устав 7.4]), по нажатию статья открывается;
+- если ответа на сайте нет, так и скажет, а не выдумает;
+- пригодится на службе, перед экзаменом или когда не уверен, какая статья подходит.
+
+> ИИ может ошибаться, поэтому сверяйся со статьёй по ссылке. Бесплатный доступ ограничен: несколько вопросов в минуту на человека и общий дневной лимит на весь сайт.
 
 ### ⌨️ Макросы
 

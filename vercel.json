@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/ask.js": {
+      "includeFiles": "*.html",
+      "maxDuration": 30
+    }
+  }
+}

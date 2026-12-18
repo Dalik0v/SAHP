@@ -124,6 +124,8 @@ body{margin:0;background:var(--bg);color:var(--text);
 .ust-dot{min-width:30px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);cursor:pointer;font-size:13px}
 .ust-dot.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
 .exp-btn{background:none;border:1px solid var(--line);color:var(--accent2);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;margin-left:8px}
+.money{color:#e5484d;font-weight:700}
+html[data-theme="light"] .money{color:#c62828}
 </style>
 </head>
 <body>
@@ -172,6 +174,8 @@ let curTab = 'all', query = '';
 let favs = {};
 try { favs = JSON.parse(localStorage.getItem('sahp-fav') || '{}'); } catch(e) {}
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// суммы вида 15.000$ / $25.000 — красным
+const money = h => h.replace(/\$\s?\d(?:[\d.,]*\d)?|\d(?:[\d.,]*\d)?\s?\$/g, m => '<span class="money">'+m+'</span>');
 
 function artHtml(it){
   const on = favs[it.id] ? ' on' : '';
@@ -184,7 +188,7 @@ function artHtml(it){
       const p = l.split('|');
       return '<div class="pic"><img src="'+(IMAGES[p[1]]||'')+'" alt="'+esc(p[2]||'')+'" loading="lazy" onclick="showImg(this)"><div class="cap">'+esc(p[2]||'')+'</div></div>';
     }
-    const e = esc(l);
+    const e = money(esc(l));
     if (/^Наказание/i.test(l)) return '<span class="pun">'+e+'</span>';
     if (/^(Примечание|Комментарий)/i.test(l)) return '<span class="note">'+e+'</span>';
     return e;
@@ -192,7 +196,7 @@ function artHtml(it){
   return '<div class="card" data-id="'+it.id+'">'
     + '<div class="ch" onclick="this.parentNode.classList.toggle(\'open\')">'
     + '<span class="num">'+esc(it.num)+'</span>'
-    + '<span class="ttl">'+esc(it.title)+'<div class="badges">'+badges.join('')+'</div></span>'
+    + '<span class="ttl">'+money(esc(it.title))+'<div class="badges">'+badges.join('')+'</div></span>'
     + '<button class="fav-btn'+on+'" onclick="toggleFav(\''+it.id+'\',this);event.stopPropagation()">★</button>'
     + '</div><div class="cb">'+(body||'<i>—</i>')+'</div></div>';
 }

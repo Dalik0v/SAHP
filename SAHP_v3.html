@@ -154,8 +154,8 @@ html[data-theme="light"] .money{color:#c62828}
 
 .sb-layer{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
 .sb-layer svg{position:absolute;overflow:visible}
-.sb-shake{animation:sbShake .4s ease-in-out}
-@keyframes sbShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-10px,6px) rotate(-.4deg)}35%{transform:translate(9px,-6px) rotate(.4deg)}55%{transform:translate(-6px,4px)}75%{transform:translate(4px,-2px)}}
+.sb-shake{animation:sbShake .25s ease-out;will-change:transform}
+@keyframes sbShake{0%,100%{transform:translate(0,0)}30%{transform:translate(-3px,1px)}60%{transform:translate(2px,-1px)}}
 
 .dm{position:fixed;bottom:0;z-index:201;pointer-events:none;height:min(42vh,340px);width:auto}
 .dm-ball{position:fixed;z-index:202;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -771,7 +771,8 @@ function sbDefs(){
 function sbImpact(layer, cx, cy, R){
   const W = innerWidth, H = innerHeight, NS = 'http://www.w3.org/2000/svg';
     const sp = document.createElementNS(NS,'svg');
-    sp.setAttribute('width', W); sp.setAttribute('height', H); sp.style.left = 0; sp.style.top = 0;
+    const B = R*4.6; sp.setAttribute('width', B*2); sp.setAttribute('height', B*2); sp.setAttribute('viewBox', `${cx-B} ${cy-B} ${B*2} ${B*2}`);
+    sp.style.left = (cx-B)+'px'; sp.style.top = (cy-B)+'px';
     let g = `<g filter="url(#sbSplatF)" fill="url(#sbSplatG)"><circle cx="${cx}" cy="${cy}" r="${R*1.05}"/>`;
     for (let k=0;k<11;k++){
       const a = k/11*Math.PI*2 + Math.random()*0.4, len = R*(1.1+Math.random()*0.9), wdt = R*(0.18+Math.random()*0.2);
@@ -787,10 +788,10 @@ function sbImpact(layer, cx, cy, R){
     sp.innerHTML = g;
     layer.appendChild(sp);
     sp.animate([
-      {transform:'scale(.55)', opacity:1, transformOrigin:`${cx}px ${cy}px`},
-      {transform:'scale(1.04)', opacity:1, offset:.12, transformOrigin:`${cx}px ${cy}px`},
-      {transform:'scale(1) translateY(0)', opacity:1, offset:.55, transformOrigin:`${cx}px ${cy}px`},
-      {transform:'scale(1) translateY(38px)', opacity:0, transformOrigin:`${cx}px ${cy}px`}
+      {transform:'scale(.55)', opacity:1, transformOrigin:'50% 50%'},
+      {transform:'scale(1.04)', opacity:1, offset:.12, transformOrigin:'50% 50%'},
+      {transform:'scale(1) translateY(0)', opacity:1, offset:.55, transformOrigin:'50% 50%'},
+      {transform:'scale(1) translateY(38px)', opacity:0, transformOrigin:'50% 50%'}
     ], {duration:1600, easing:'ease-out', fill:'forwards'});
 
     // 3) разлетающиеся комочки
@@ -808,8 +809,8 @@ function sbImpact(layer, cx, cy, R){
         {transform:`translate(${dx}px,${dy + H*0.35}px) scale(.8)`, opacity:0}
       ], {duration:900 + Math.random()*400, easing:'cubic-bezier(.2,.6,.4,1)', fill:'forwards'});
     }
-    const wrap = document.querySelector('.wrap'); wrap.classList.remove('sb-shake'); void wrap.offsetWidth; wrap.classList.add('sb-shake');
-    setTimeout(() => wrap.classList.remove('sb-shake'), 450);
+    const qz = document.querySelector('.quiz');
+    if (qz){ qz.classList.remove('sb-shake'); void qz.offsetWidth; qz.classList.add('sb-shake'); setTimeout(() => qz.classList.remove('sb-shake'), 300); }
 }
 function snowballHit(){
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;

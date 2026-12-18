@@ -62,7 +62,7 @@ A ready-made SAHP macro profile in **GRM1** format (8 macros: Badge, Search, Arr
 - copy the GRM1 code (or download it as `.txt`) and import it into the in-game macro editor;
 - tap any roleplay line to copy it on its own.
 
-Macros: [Nova RP Pedia](https://space.layero.app/macros.html) (space.ru), used with the author's permission.
+Macros: [Nova RP Pedia](https://space.layero.app/macros.html) (space.ru).
  
  
 > ⚠️ This is an unofficial, player-made cheat sheet. Server laws can change, so always

@@ -156,6 +156,12 @@ html[data-theme="light"] .money{color:#c62828}
 .sb-layer svg{position:absolute;overflow:visible}
 .sb-shake{animation:sbShake .4s ease-in-out}
 @keyframes sbShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-10px,6px) rotate(-.4deg)}35%{transform:translate(9px,-6px) rotate(.4deg)}55%{transform:translate(-6px,4px)}75%{transform:translate(4px,-2px)}}
+
+.dm{position:fixed;bottom:0;z-index:201;pointer-events:none;height:min(42vh,340px);width:auto}
+.dm-ball{position:fixed;z-index:202;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dm-plus{position:fixed;z-index:203;pointer-events:none;font-size:34px;font-weight:800;color:#ff5a6a;text-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap}
+.dm-hint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:203;pointer-events:none;background:rgba(0,0,0,.65);color:#fff;font-weight:700;
+  padding:8px 14px;border-radius:10px;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -469,13 +475,20 @@ function ustQuestions(){
 }
 
 let quiz = null; // {qs, i, mistakes, answered, wrong:[]}
-function quizStart(){ quiz = {qs:buildQuestions(), i:0, mistakes:0, answered:null, wrong:[]}; render(); window.scrollTo(0,0); }
+function quizMax(){ return QUIZ_MAX_MISTAKES + ((quiz && quiz.bonus) || 0); }
+function quizStart(){ quiz = {qs:buildQuestions(), i:0, mistakes:0, answered:null, wrong:[], bonus:0, dm:0}; render(); window.scrollTo(0,0); }
 function quizAnswer(k){
   if (!quiz || quiz.answered !== null) return;
   const q = quiz.qs[quiz.i];
-  if (q.opts[k] !== q.ans){ quiz.mistakes++; quiz.wrong.push({q, picked:q.opts[k]}); snowballHit(); }
+  const wrong = q.opts[k] !== q.ans;
+  if (wrong){ quiz.mistakes++; quiz.wrong.push({q, picked:q.opts[k]}); snowballHit(); }
   quiz.i++;
   render(); window.scrollTo(0,0);
+  // Дед Мороз иногда кидает бонусный снежок: отбей — получи доп. сердце
+  const alive = quiz.i < quiz.qs.length && quiz.mistakes <= quizMax();
+  if (!wrong && alive && quiz.i >= 2 && quiz.dm < DM_PER_TEST && !dmBusy && Math.random() < DM_CHANCE){
+    quiz.dm++; setTimeout(dedMorozThrow, 450);
+  }
 }
 function quizNext(){
   quiz.i++; quiz.answered = null;
@@ -492,15 +505,16 @@ function quizOpenArticle(id){
 }
 
 function quizHtml(){
-  const lives = n => '❤️'.repeat(Math.max(0,QUIZ_MAX_MISTAKES-n)) + '🖤'.repeat(Math.min(n,QUIZ_MAX_MISTAKES));
+  const MX = quiz ? quizMax() : QUIZ_MAX_MISTAKES;
+  const lives = n => '❤️'.repeat(Math.max(0,MX-n)) + '🖤'.repeat(Math.min(n,MX));
   if (!quiz){
     return '<div class="quiz"><div class="qz-big">📝 Тест по законодательству</div>'
       + '<div>'+QUIZ_LEN+' вопросов по УК, ДК, УПК, АК и Уставу SAHP: статьи, наказания, уровни розыска, звания и дисциплина.</div>'
       + '<div style="margin-top:6px">Можно ошибиться <b>'+QUIZ_MAX_MISTAKES+' раза</b>. '+(QUIZ_MAX_MISTAKES+1)+'-я ошибка — тест не сдан.</div>'
-      + '<div style="color:var(--muted);font-size:13px;margin-top:6px">Каждый запуск — новые вопросы: уже попавшиеся не повторяются, пока не пройдёшь все. Минимум 6 вопросов — по Уставу (структура и звания, обязанности и запреты, дисциплина).</div>'
+      + '<div style="color:var(--muted);font-size:13px;margin-top:6px">🎅 Иногда Дед Мороз кидает снежок — успей нажать на него и получишь доп. ❤️. Каждый запуск — новые вопросы: уже попавшиеся не повторяются, пока не пройдёшь все. Минимум 6 вопросов — по Уставу (структура и звания, обязанности и запреты, дисциплина).</div>'
       + '<button class="qz-btn" onclick="quizStart()">Начать тест</button></div>';
   }
-  const failed = quiz.mistakes > QUIZ_MAX_MISTAKES;
+  const failed = quiz.mistakes > quizMax();
   const done = quiz.i >= quiz.qs.length || failed;
   if (done){
     const right = quiz.qs.slice(0, quiz.i).length - quiz.wrong.length;
@@ -525,10 +539,10 @@ function quizHtml(){
   });
   if (a !== null){
     const ok = q.opts[a]===q.ans;
-    const left = QUIZ_MAX_MISTAKES - quiz.mistakes;
+    const left = quizMax() - quiz.mistakes;
     h += '<div class="qz-fb '+(ok?'ok':'bad')+'">'+(ok?'Верно!':'Неверно. Правильный ответ: '+esc(q.ans)
       + (left>=0 ? ' · осталось ошибок: '+left : ' · лимит ошибок превышен'))+'</div>';
-    const last = quiz.i === quiz.qs.length-1 || quiz.mistakes > QUIZ_MAX_MISTAKES;
+    const last = quiz.i === quiz.qs.length-1 || quiz.mistakes > quizMax();
     h += '<button class="qz-btn" onclick="quizNext()">'+(last?'Результат':'Далее →')+'</button>';
   }
   return h + '</div>';
@@ -754,31 +768,8 @@ function sbDefs(){
   </defs>`;
   document.body.appendChild(d);
 }
-function snowballHit(){
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  sbDefs();
-  const W = innerWidth, H = innerHeight, cx = W/2, cy = H*0.45, R = Math.min(W, H)*0.2;
-  const layer = document.createElement('div'); layer.className = 'sb-layer'; document.body.appendChild(layer);
-  const NS = 'http://www.w3.org/2000/svg';
-
-  // 1) летящий снежок
-  const ball = document.createElementNS(NS,'svg');
-  const bs = R*2.4; ball.setAttribute('width', bs); ball.setAttribute('height', bs); ball.setAttribute('viewBox','-120 -120 240 240');
-  ball.style.left = (cx - bs/2)+'px'; ball.style.top = (cy - bs/2)+'px';
-  ball.innerHTML = '<g filter="url(#sbLumpy)"><circle r="92" fill="url(#sbBallG)"/>'
-    + '<circle cx="-30" cy="-34" r="26" fill="#fff" opacity=".75"/></g>'
-    + '<ellipse cx="-34" cy="-40" rx="14" ry="9" fill="#fff" opacity=".9" transform="rotate(-35 -34 -40)"/>';
-  layer.appendChild(ball);
-  const ang = Math.random()*Math.PI*2, fx = Math.cos(ang)*W*0.65, fy = Math.sin(ang)*H*0.65 - H*0.1;
-  ball.animate([
-    {transform:`translate(${fx}px,${fy}px) scale(.06) rotate(0deg)`, filter:'blur(2px)'},
-    {transform:`translate(${fx*0.35}px,${fy*0.35 - 40}px) scale(.45) rotate(160deg)`, filter:'blur(1px)', offset:.55},
-    {transform:'translate(0,0) scale(1.15) rotate(320deg)', filter:'blur(0)'}
-  ], {duration:520, easing:'cubic-bezier(.35,.05,.6,1)', fill:'forwards'});
-
-  // 2) удар: снежная клякса на «стекле»
-  setTimeout(() => {
-    ball.remove();
+function sbImpact(layer, cx, cy, R){
+  const W = innerWidth, H = innerHeight, NS = 'http://www.w3.org/2000/svg';
     const sp = document.createElementNS(NS,'svg');
     sp.setAttribute('width', W); sp.setAttribute('height', H); sp.style.left = 0; sp.style.top = 0;
     let g = `<g filter="url(#sbSplatF)" fill="url(#sbSplatG)"><circle cx="${cx}" cy="${cy}" r="${R*1.05}"/>`;
@@ -819,8 +810,171 @@ function snowballHit(){
     }
     const wrap = document.querySelector('.wrap'); wrap.classList.remove('sb-shake'); void wrap.offsetWidth; wrap.classList.add('sb-shake');
     setTimeout(() => wrap.classList.remove('sb-shake'), 450);
+}
+function snowballHit(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  sbDefs();
+  const W = innerWidth, H = innerHeight, cx = W/2, cy = H*0.45, R = Math.min(W, H)*0.2;
+  const layer = document.createElement('div'); layer.className = 'sb-layer'; document.body.appendChild(layer);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // 1) летящий снежок
+  const ball = document.createElementNS(NS,'svg');
+  const bs = R*2.4; ball.setAttribute('width', bs); ball.setAttribute('height', bs); ball.setAttribute('viewBox','-120 -120 240 240');
+  ball.style.left = (cx - bs/2)+'px'; ball.style.top = (cy - bs/2)+'px';
+  ball.innerHTML = '<g filter="url(#sbLumpy)"><circle r="92" fill="url(#sbBallG)"/>'
+    + '<circle cx="-30" cy="-34" r="26" fill="#fff" opacity=".75"/></g>'
+    + '<ellipse cx="-34" cy="-40" rx="14" ry="9" fill="#fff" opacity=".9" transform="rotate(-35 -34 -40)"/>';
+  layer.appendChild(ball);
+  const ang = Math.random()*Math.PI*2, fx = Math.cos(ang)*W*0.65, fy = Math.sin(ang)*H*0.65 - H*0.1;
+  ball.animate([
+    {transform:`translate(${fx}px,${fy}px) scale(.06) rotate(0deg)`, filter:'blur(2px)'},
+    {transform:`translate(${fx*0.35}px,${fy*0.35 - 40}px) scale(.45) rotate(160deg)`, filter:'blur(1px)', offset:.55},
+    {transform:'translate(0,0) scale(1.15) rotate(320deg)', filter:'blur(0)'}
+  ], {duration:520, easing:'cubic-bezier(.35,.05,.6,1)', fill:'forwards'});
+
+  // 2) удар: снежная клякса на «стекле»
+  setTimeout(() => {
+    ball.remove();
+    sbImpact(layer, cx, cy, R);
   }, 500);
   setTimeout(() => layer.remove(), 2300);
+}
+
+
+/* ===== Дед Мороз кидает снежок: успей отбить — получишь доп. сердце ===== */
+const DM_CHANCE = 0.3, DM_PER_TEST = 2, DM_MAX_BONUS = 3;
+let dmBusy = false;
+const DM_SVG = `
+<svg viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dmCoat" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0283a"/><stop offset="1" stop-color="#a8121f"/></linearGradient>
+    <radialGradient id="dmFace" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ffe1c9"/><stop offset="1" stop-color="#f4b993"/></radialGradient>
+    <radialGradient id="dmFur" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe8f3"/></radialGradient>
+  </defs>
+  <!-- шуба -->
+  <path d="M58 150 Q110 128 162 150 L192 318 L28 318 Z" fill="url(#dmCoat)"/>
+  <rect x="100" y="150" width="20" height="168" fill="url(#dmFur)"/>
+  <path d="M26 300 Q110 286 194 300 L196 320 L24 320 Z" fill="url(#dmFur)"/>
+  <path d="M62 214 h96" stroke="#f5c542" stroke-width="7" stroke-linecap="round"/>
+  <!-- левая рука (опущена) -->
+  <path d="M64 160 Q40 200 44 246" stroke="url(#dmCoat)" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <circle cx="44" cy="250" r="14" fill="#d8232f"/><rect x="31" y="232" width="27" height="10" rx="5" fill="url(#dmFur)"/>
+  <!-- борода -->
+  <path d="M66 104 Q60 150 80 186 Q96 214 110 222 Q124 214 140 186 Q160 150 154 104 Q110 128 66 104 Z" fill="url(#dmFur)"/>
+  <!-- лицо -->
+  <ellipse cx="110" cy="92" rx="34" ry="32" fill="url(#dmFace)"/>
+  <circle cx="90" cy="102" r="8" fill="#ff8f8f" opacity=".55"/><circle cx="130" cy="102" r="8" fill="#ff8f8f" opacity=".55"/>
+  <g class="dm-eyes"><ellipse cx="98" cy="88" rx="4" ry="5" fill="#2b2b2b"/><ellipse cx="122" cy="88" rx="4" ry="5" fill="#2b2b2b"/>
+  <circle cx="99.5" cy="86.5" r="1.4" fill="#fff"/><circle cx="123.5" cy="86.5" r="1.4" fill="#fff"/></g>
+  <path d="M89 79 q9 -6 17 0 M114 79 q9 -6 17 0" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="110" cy="100" r="8" fill="#f09b7c"/>
+  <!-- усы -->
+  <path d="M110 108 Q96 104 84 114 Q96 120 110 112 Q124 120 136 114 Q124 104 110 108 Z" fill="#fff"/>
+  <path class="dm-mouth" d="M102 120 Q110 127 118 120" stroke="#9b3b3b" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- шапка -->
+  <path d="M72 76 Q72 30 112 26 Q150 28 150 76 Z" fill="url(#dmCoat)"/>
+  <rect x="66" y="64" width="90" height="20" rx="10" fill="url(#dmFur)"/>
+  <circle cx="112" cy="24" r="9" fill="url(#dmFur)"/>
+  <!-- правая рука (бросает) -->
+  <g class="dm-arm" style="transform-origin:156px 160px">
+    <path d="M156 160 Q186 150 196 118" stroke="url(#dmCoat)" stroke-width="26" stroke-linecap="round" fill="none"/>
+    <rect x="183" y="108" width="27" height="10" rx="5" fill="url(#dmFur)" transform="rotate(-60 196 113)"/>
+    <circle cx="200" cy="104" r="14" fill="#d8232f"/>
+    <circle class="dm-hand-ball" cx="204" cy="94" r="12" fill="url(#dmFur)" stroke="#c8d6e8" stroke-width="1.5"/>
+  </g>
+</svg>`;
+
+function dedMorozThrow(){
+  if (dmBusy || curTab !== 'test' || !quiz) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  dmBusy = true; sbDefs();
+  const W = innerWidth, H = innerHeight;
+  const fromLeft = Math.random() < 0.5;
+  const dm = document.createElement('div'); dm.className = 'dm'; dm.innerHTML = DM_SVG;
+  const svg = dm.firstElementChild; svg.style.height = '100%'; svg.style.width = 'auto'; svg.style.display = 'block';
+  if (!fromLeft) svg.style.transform = 'scaleX(-1)';
+  dm.style[fromLeft ? 'left' : 'right'] = '0';
+  document.body.appendChild(dm);
+  const hint = document.createElement('div'); hint.className = 'dm-hint'; hint.textContent = '🎅 Отбей снежок — получишь ❤️!';
+  document.body.appendChild(hint);
+  const sgn = fromLeft ? -1 : 1;
+  const enter = dm.animate([{transform:`translateX(${sgn*110}%)`},{transform:`translateX(${-sgn*4}%)`, offset:.8},{transform:'translateX(0)'}], {duration:650, easing:'ease-out', fill:'forwards'});
+  const arm = svg.querySelector('.dm-arm'), handBall = svg.querySelector('.dm-hand-ball');
+  let finished = false, ball = null, flight = null;
+  const cleanup = (delay) => setTimeout(() => {
+    dm.animate([{transform:'translateX(0)'},{transform:`translateX(${sgn*115}%)`}], {duration:500, easing:'ease-in', fill:'forwards'});
+    hint.remove();
+    setTimeout(() => { dm.remove(); dmBusy = false; }, 520);
+  }, delay);
+
+  enter.finished.then(() => {
+    // замах и бросок
+    const throwA = arm.animate([
+      {transform:'rotate(0deg)'}, {transform:'rotate(-95deg)', offset:.6}, {transform:'rotate(35deg)'}
+    ], {duration:620, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+    setTimeout(() => {
+      handBall.style.display = 'none';
+      const hb = dm.getBoundingClientRect();
+      const sx = fromLeft ? hb.left + hb.width*0.9 : hb.right - hb.width*0.9, sy = hb.top + hb.height*0.28;
+      const R = Math.min(W, H)*0.2, tx = W/2, ty = H*0.45, size = R*2.4;
+      ball = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      ball.classList.add('dm-ball');
+      ball.setAttribute('width', size); ball.setAttribute('height', size); ball.setAttribute('viewBox','-120 -120 240 240');
+      ball.style.left = (tx - size/2)+'px'; ball.style.top = (ty - size/2)+'px';
+      ball.innerHTML = '<circle r="118" fill="transparent"/><g filter="url(#sbLumpy)"><circle r="92" fill="url(#sbBallG)"/>'
+        + '<circle cx="-30" cy="-34" r="26" fill="#fff" opacity=".75"/></g>';
+      document.body.appendChild(ball);
+      const dx = sx - tx, dy = sy - ty;
+      flight = ball.animate([
+        {transform:`translate(${dx}px,${dy}px) scale(.1) rotate(0)`},
+        {transform:`translate(${dx*0.45}px,${dy*0.45 - H*0.12}px) scale(.45) rotate(200deg)`, offset:.5},
+        {transform:'translate(0,0) scale(1.1) rotate(380deg)'}
+      ], {duration:1500, easing:'cubic-bezier(.3,.1,.7,1)', fill:'forwards'});
+      ball.addEventListener('pointerdown', e => {
+        if (finished) return; finished = true; e.preventDefault();
+        const r = ball.getBoundingClientRect(); const cx = r.left + r.width/2, cy = r.top + r.height/2;
+        flight.pause(); ball.remove();
+        dmPoof(cx, cy, Math.max(20, r.width*0.35));
+        let txt = '+❤️ Отбил!';
+        if (quiz && quiz.bonus < DM_MAX_BONUS){ quiz.bonus++; if (curTab === 'test') render(); } else txt = 'Отбил! 👏';
+        dmPlus(cx, cy, txt);
+        svg.querySelector('.dm-mouth').setAttribute('d','M104 118 Q110 128 116 118 Q110 114 104 118 Z');
+        cleanup(500);
+      });
+      flight.finished.then(() => {
+        if (finished) return; finished = true;
+        ball.remove();
+        const layer = document.createElement('div'); layer.className = 'sb-layer'; document.body.appendChild(layer);
+        sbImpact(layer, tx, ty, R); setTimeout(() => layer.remove(), 1900);
+        svg.querySelector('.dm-mouth').setAttribute('d','M98 118 Q110 132 122 118');
+        dm.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}], {duration:600});
+        cleanup(700);
+      }).catch(() => {});
+    }, 380);
+  });
+}
+function dmPoof(cx, cy, r){
+  const NS = 'http://www.w3.org/2000/svg';
+  const layer = document.createElement('div'); layer.className = 'sb-layer'; document.body.appendChild(layer);
+  for (let k=0;k<22;k++){
+    const c = document.createElementNS(NS,'svg'), pr = 4 + Math.random()*9;
+    c.setAttribute('width', pr*2+6); c.setAttribute('height', pr*2+6); c.setAttribute('viewBox', `${-pr-3} ${-pr-3} ${pr*2+6} ${pr*2+6}`);
+    c.style.left = (cx - pr)+'px'; c.style.top = (cy - pr)+'px';
+    c.innerHTML = `<circle r="${pr}" fill="#f7faff"/><circle r="${pr*0.55}" cx="${-pr*0.25}" cy="${-pr*0.25}" fill="#fff"/>`;
+    layer.appendChild(c);
+    const a = Math.random()*Math.PI*2, v = r*(1.5 + Math.random()*2.5);
+    c.animate([{transform:'translate(0,0) scale(1)', opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v + 80}px) scale(.3)`, opacity:0}],
+      {duration:700 + Math.random()*300, easing:'cubic-bezier(.1,.7,.3,1)', fill:'forwards'});
+  }
+  setTimeout(() => layer.remove(), 1100);
+}
+function dmPlus(cx, cy, txt){
+  const el = document.createElement('div'); el.className = 'dm-plus'; el.textContent = txt;
+  el.style.left = cx+'px'; el.style.top = cy+'px'; document.body.appendChild(el);
+  el.animate([{transform:'translate(-50%,-50%) scale(.6)', opacity:0},{transform:'translate(-50%,-80%) scale(1.15)', opacity:1, offset:.25},{transform:'translate(-50%,-220%) scale(1)', opacity:0}],
+    {duration:1300, easing:'ease-out', fill:'forwards'});
+  setTimeout(() => el.remove(), 1350);
 }
 
 render();

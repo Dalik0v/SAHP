@@ -279,6 +279,7 @@ function qzPen(a){
 function qzPick(correct, pool, n){
   const others = shuffle([...new Set(pool)].filter(x => x !== correct)).slice(0, n);
   return others.length < n ? null : shuffle([correct, ...others]);
+  
 }
 
 function buildQuestions(){

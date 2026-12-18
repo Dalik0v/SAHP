@@ -21,6 +21,7 @@ It collects every San Andreas state law an officer needs on duty and for the exa
 | **Criminal Procedure Code (УПК)** | Arrests, searches, BOLO alerts, etc. |
 | **Administrative Code (АК)** | Administrative offences and fines |
 | **Territories Law (ЗТ)** | Rules for the state's territories |
+| **SAHP Charter (Устав)** | Internal charter of SAHP (rev. 18.12.2026): ranks, divisions, IAD, duties, discipline |
  
 > The law texts themselves are in Russian, as on the server.
  
@@ -33,6 +34,24 @@ It collects every San Andreas state law an officer needs on duty and for the exa
 - 🖼 **Diagrams and images** for Traffic Code articles; tap to open full screen.
 - 🌙 **Dark and light themes.**
 - 📱 Mobile-friendly, so you can keep it open on your phone while playing.
+
+### 📝 Test
+
+- 20 questions picked from hundreds of different ones; **questions you've already had don't repeat** until you've gone through them all;
+- at least 6 questions on the key SAHP Charter sections: structure & ranks, duties & prohibitions, disciplinary system;
+- the rest cover the laws: *find the article*, *what's the penalty*, *how many wanted stars*;
+- you can make **3 mistakes** (❤️❤️❤️); the 4th mistake means you fail;
+- at the end you get a **review of your mistakes** with the correct answers and a link to each article.
+
+### ⌨️ Macros
+
+A ready-made SAHP macro profile in **GRM1** format (8 macros: Badge, Search, Arrest, Wanted, incar/out, Miranda, Megaphone, Fine):
+
+- enter your character's name, and it is inserted into the badge line;
+- copy the GRM1 code (or download it as `.txt`) and import it into the in-game macro editor;
+- tap any roleplay line to copy it on its own.
+
+Macros: [Nova RP Pedia](https://space.layero.app/macros.html) (space.ru), used with the author's permission.
  
  
 > ⚠️ This is an unofficial, player-made cheat sheet. Server laws can change, so always
@@ -57,6 +76,7 @@ It collects every San Andreas state law an officer needs on duty and for the exa
 | **УПК** | Уголовно-процессуальный кодекс: задержание, обыск, Боло-розыск и т. д. |
 | **АК** | Административный кодекс: правонарушения и штрафы |
 | **Закон о территориях** | Правила по территориям штата |
+| **Устав SAHP** | Внутренний устав (ред. 18.12.2026): звания, подразделения, IAD, обязанности, дисциплина |
  
 ### Возможности
  
@@ -70,10 +90,21 @@ It collects every San Andreas state law an officer needs on duty and for the exa
  
 ### 📝 Тест
  
-- 20 вопросов, которые **каждый раз выбираются случайно** из всех кодексов;
-- три типа вопросов: *найди статью*, *какое наказание*, *сколько звёзд розыска*;
+- 20 вопросов из сотен разных; **уже попавшиеся вопросы не повторяются**, пока не пройдёшь все;
+- минимум 6 вопросов по главным разделам Устава: структура и звания, обязанности и запреты, дисциплинарная система;
+- остальные по законам: *найди статью*, *какое наказание*, *сколько звёзд розыска*;
 - можно ошибиться **3 раза** (❤️❤️❤️), после 4-й ошибки тест не сдан;
 - в конце показывается **разбор ошибок** с правильными ответами и ссылкой на статью.
+
+### ⌨️ Макросы
+
+Готовый профиль макросов SAHP в формате **GRM1** (8 макросов: Жетон, Обыск, Арест, Розыск, incar/out, Миранда, Мегафон, Штраф):
+
+- впиши имя персонажа, и оно подставится в жетон;
+- скопируй код GRM1 (или скачай `.txt`) и импортируй его в редакторе макросов в игре;
+- нажми на любую строку отыгровки, чтобы скопировать её отдельно.
+
+Макросы: [Nova RP Pedia](https://space.layero.app/macros.html) (space.ru).
  
 
 
@@ -81,4 +112,3 @@ It collects every San Andreas state law an officer needs on duty and for the exa
 > ⚠️ Шпаргалка неофициальная, её сделал игрок для удобства. Законы на сервере могут меняться,
 > поэтому актуальную редакцию всегда сверяй с официальными источниками NovaRP (Mirage).
 > Все события и организации относятся к ролевой игре в GTA 5.
- 

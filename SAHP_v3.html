@@ -78,6 +78,31 @@ body{margin:0;background:var(--bg);color:var(--text);
 .qz-rev{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .qz-rev div{margin:10px 0;font-size:13.5px}
 .qz-rev .w{color:#d9443a}.qz-rev .r{color:#2fa84f}
+
+.mc-head{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.mc-title{font-size:19px;font-weight:700}
+.mc-sub{color:var(--muted);font-size:13px;margin:4px 0 12px}
+.mc-lbl{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.mc-in{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:15px;outline:none}
+.mc-in:focus{border-color:var(--accent2)}
+.mc-code{margin-top:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--accent2);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mc-btn{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#111;font-weight:700;font-size:14px;cursor:pointer}
+.mc-btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:600}
+.mc-how{color:var(--muted);font-size:13px;margin-top:10px}
+.mc-src{color:var(--muted);font-size:12px;margin-top:8px}
+.mc-src a{color:var(--accent2)}
+.mc-card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:12px 14px}
+.mc-name{font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.mc-name .n{color:var(--accent2)}
+.mc-step{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.mc-step:hover{background:var(--card2)}
+.mc-tag{font-size:11.5px;padding:2px 7px;border-radius:7px;background:var(--badge);color:var(--accent);font-weight:600;white-space:nowrap;min-width:52px;text-align:center}
+.mc-tag.act{color:#2fa84f}
+.mc-txt{flex:1;font-size:14px}
+.mc-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#111;font-weight:600;
+  padding:10px 16px;border-radius:10px;z-index:120;display:none;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -118,7 +143,8 @@ const TABS = [
   {id:'ak', label:'АК'},
   {id:'ter', label:'Закон о территориях'},
   {id:'fav', label:'Мои статьи'},
-  {id:'test', label:'📝 Тест'}
+  {id:'test', label:'📝 Тест'},
+  {id:'macros', label:'⌨️ Макросы'}
 ];
 let curTab = 'all', query = '';
 let favs = {};
@@ -170,6 +196,7 @@ function render(){
   const list = document.getElementById('list');
   const info = document.getElementById('info');
   if (curTab === 'test'){ info.textContent = ''; list.innerHTML = quizHtml(); return; }
+  if (curTab === 'macros'){ info.textContent = ''; list.innerHTML = macrosHtml(); return; }
   let items;
   if (curTab === 'all') items = DATA;
   else if (curTab === 'fav') items = DATA.filter(it => it.t==='art' && favs[it.id]);
@@ -356,6 +383,92 @@ function quizHtml(){
     h += '<button class="qz-btn" onclick="quizNext()">'+(last?'Результат':'Далее →')+'</button>';
   }
   return h + '</div>';
+}
+
+
+/* ===== МАКРОСЫ SAHP (GRM1). Источник: Nova RP Pedia — space.layero.app (с разрешения автора) ===== */
+const MACROS_PROFILE = {"v":1,"kind":"profile","name":"SAHP","macros":[{"name":"Жетон","hud":true,"steps":[{"type":"me","text":"легким движением правой руки потянулся к тактическому жилету"},{"type":"me","text":"откинул кожаный чехол с жетоном, демонстрируя его человеку напротив"},{"type":"do","text":"На груди закреплен жетон SAHP / Владелец: Nick Name."}]},{"name":"Обыск","hud":true,"steps":[{"type":"me","text":"надел резиновые перчатки, после чего тщательно обыскал верхние и нижние карманы задержанного"},{"type":"me","text":"прохлопал по элементам одежды, проверяя скрытые полости и поясной отдел"},{"type":"search"}]},{"name":"Арест","hud":true,"steps":[{"type":"me","text":"достал пакет документов задержанного и внес финальные данные в базу правоохранительных органов"},{"type":"me","text":"передал задержанного под стражу дежурному сотруднику и зафиксировал передачу в журнале"},{"type":"do","text":"Задержанный официально взят под стражу и препровожден в место отбывания наказания."},{"type":"arrest"}]},{"name":"Розыск","hud":true,"steps":[{"type":"me","text":"достал тактический планшет из крепления на бронежилете и активировал базу данных SAHP"},{"type":"me","text":"открыл вкладку розыска, ввел приметы подозреваемого и указал инкриминируемые статьи УК"},{"type":"do","text":"Данные успешно обновлены, правонарушитель объявлен в розыск."}]},{"name":"incar/out","hud":true,"steps":[{"type":"me","text":"открыл заднюю дверь патрульного автомобиля SAHP и придержал её рукой"},{"type":"me","text":"помог задержанному изменить положение, перемещая его относительно салона крузера"},{"type":"me","text":"захлопнул заднюю дверь автомобиля, заблокировав замки"}]},{"name":"Миринда","hud":true,"steps":[{"type":"say","text":"Вы имеете право хранить молчание. Всё, что вы скажете, может и будет использовано против вас в суде."},{"type":"say","text":"Вы имеете право на адвоката. Если вы не можете оплатить его услуги, он будет предоставлен государством."},{"type":"say","text":"Вы имеете право на один телефонный звонок длительностью до 5 минут. Вам понятны ваши права?"}]},{"name":"Мегафон","hud":true,"steps":[{"type":"megaphone","text":"SAHP: Водитель транспортного средства! Прижмитесь к обочине и остановитесь!"},{"type":"megaphone","text":"SAHP: В случае неподчинения, против вас будет применена физическая сила и оружие!"}]},{"name":"Штраф","hud":true,"steps":[{"type":"me","text":"достал служебный планшет SAHP, после чего активировал базу данных Дорожного Кодекса"},{"type":"me","text":"ввел личные данные нарушителя, указал сумму штрафа и статьи ДК, затем подтвердил отправку"},{"type":"do","text":"Электронное уведомление о штрафе было автоматически отправлено на телефон нарушителя."},{"type":"fine"}]}]};
+const MC_PLACEHOLDER = 'Nick Name';
+const MC_TAGS = {me:'/me', do:'/do', try:'/try', todo:'/todo', say:'Чат', b:'/b', megaphone:'Мегафон', r:'/r', d:'/d', f:'/f'};
+const MC_ACTIONS = {search:'Системный обыск', arrest:'Системный арест / КПЗ', fine:'Выписка штрафа', cuff:'Надеть наручники',
+  uncuff:'Снять наручники', incar:'Посадить в авто', outcar:'Высадить из авто', drag:'Вести за собой', undrag:'Отпустить', frisk:'Досмотр'};
+const MC_CMD = {me:'/me ', do:'/do ', try:'/try ', todo:'/todo ', b:'/b ', r:'/r ', d:'/d ', f:'/f ', megaphone:'/m ', say:''};
+let mcNick = '';
+try { mcNick = localStorage.getItem('sahp-nick') || ''; } catch(e) {}
+
+function mcProfile(){
+  const nick = mcNick.trim() || MC_PLACEHOLDER;
+  const p = JSON.parse(JSON.stringify(MACROS_PROFILE));
+  p.macros.forEach(m => m.steps.forEach(st => { if (typeof st.text==='string') st.text = st.text.split(MC_PLACEHOLDER).join(nick); }));
+  return p;
+}
+function mcEncode(p){
+  const bytes = new TextEncoder().encode(JSON.stringify(p));
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return 'GRM1.' + btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function mcToast(t){
+  let el = document.getElementById('mcToast');
+  if (!el){ el = document.createElement('div'); el.id='mcToast'; el.className='mc-toast'; document.body.appendChild(el); }
+  el.textContent = t; el.style.display='block';
+  clearTimeout(mcToast._t); mcToast._t = setTimeout(()=>el.style.display='none', 1800);
+}
+function mcCopy(text, msg){
+  const done = () => mcToast(msg || 'Скопировано');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => mcCopyOld(text, done));
+  else mcCopyOld(text, done);
+}
+function mcCopyOld(text, done){
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e) { mcToast('Не удалось скопировать'); }
+  ta.remove();
+}
+function mcCopyCode(){ mcCopy(mcEncode(mcProfile()), 'Код GRM1 скопирован — импортируй его в игре'); }
+function mcDownload(){
+  const blob = new Blob([mcEncode(mcProfile())], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sahp-profile.grm.txt';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function mcSetNick(v){
+  mcNick = v; try { localStorage.setItem('sahp-nick', v); } catch(e) {}
+  const p = mcProfile();
+  document.getElementById('mcCode').textContent = mcEncode(p);
+  const badge = document.getElementById('mcBadge');
+  if (badge) badge.textContent = p.macros[0].steps.find(s => s.type==='do').text;
+}
+function mcCopyStep(mi, si){
+  const st = mcProfile().macros[mi].steps[si];
+  if (typeof st.text !== 'string') return;
+  mcCopy((MC_CMD[st.type] ?? '') + st.text, 'Строка скопирована');
+}
+
+function macrosHtml(){
+  const p = mcProfile();
+  let h = '<div class="mc-head"><div class="mc-title">⌨️ Профиль макросов SAHP</div>'
+    + '<div class="mc-sub">'+p.macros.length+' макросов · '+p.macros.reduce((a,m)=>a+m.steps.length,0)+' шагов · формат GRM1</div>'
+    + '<div class="mc-lbl">Имя Фамилия персонажа (подставится в жетон)</div>'
+    + '<input class="mc-in" id="mcNick" placeholder="'+MC_PLACEHOLDER+'" value="'+esc(mcNick)+'" oninput="mcSetNick(this.value)" autocomplete="off">'
+    + '<div class="mc-code" id="mcCode">'+esc(mcEncode(p))+'</div>'
+    + '<div class="mc-btns"><button class="mc-btn" onclick="mcCopyCode()">📋 Копировать GRM1</button>'
+    + '<button class="mc-btn sec" onclick="mcDownload()">⬇ Скачать .txt</button></div>'
+    + '<div class="mc-how">Впиши имя персонажа, скопируй код и импортируй его в редакторе макросов в игре. Отдельную строку отыгровки можно скопировать, нажав на неё.</div>'
+    + '<div class="mc-src">Макросы: <a href="https://space.layero.app/macros.html" target="_blank" rel="noopener">Nova RP Pedia</a> (space.ru)</div></div>';
+  p.macros.forEach((m, mi) => {
+    h += '<div class="mc-card"><div class="mc-name"><span class="n">'+(mi+1)+'.</span>'+esc(m.name)
+      + (m.hud ? ' <span class="badge">HUD</span>' : '') + (m.key ? ' <span class="badge">'+esc(m.key)+'</span>' : '') + '</div>';
+    m.steps.forEach((st, si) => {
+      if (typeof st.text === 'string'){
+        const isBadge = mi===0 && st.type==='do';
+        h += '<div class="mc-step" onclick="mcCopyStep('+mi+','+si+')" title="Нажми, чтобы скопировать"><span class="mc-tag">'+esc(MC_TAGS[st.type]||st.type)+'</span>'
+          + '<span class="mc-txt"'+(isBadge?' id="mcBadge"':'')+'>'+esc(st.text)+'</span></div>';
+      } else {
+        h += '<div class="mc-step" style="cursor:default"><span class="mc-tag act">⚡ '+esc(st.type)+'</span>'
+          + '<span class="mc-txt" style="color:var(--muted)">'+esc(MC_ACTIONS[st.type]||'Системное действие')+'</span></div>';
+      }
+    });
+    h += '</div>';
+  });
+  return h;
 }
 
 render();

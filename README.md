@@ -6,7 +6,7 @@
  
 ## 🇬🇧 English
  
-A cheat sheet for **SAHP (San Andreas Highway Patrol)** officers on the **NovaRP** roleplay server in **GTA 5**.
+A cheat sheet for **SAHP (San Andreas Highway Patrol)** officers on the **NovaRP** roleplay project in **GTA 5**, server **Mirage**.
 It collects every San Andreas state law an officer needs on duty and for the exam, plus a built-in test to practise with.
  
 🔗 **Website:** https://sahpnovarp.vercel.app/SAHP_v3.html
@@ -34,26 +34,16 @@ It collects every San Andreas state law an officer needs on duty and for the exa
 - 🌙 **Dark and light themes.**
 - 📱 Mobile-friendly, so you can keep it open on your phone while playing.
  
-### 📝 Test
  
-A practice test for the SAHP exam:
- 
-- 20 questions, **randomly picked every time** from all the codes;
-- three question types: *find the article*, *what's the penalty*, *how many wanted stars*;
-- you can make **3 mistakes** (❤️❤️❤️); the 4th mistake means you fail;
-- at the end you get a **review of your mistakes** with the correct answers and a link to each article.
-
-
-  
 > ⚠️ This is an unofficial, player-made cheat sheet. Server laws can change, so always
-> check the current version against official NovaRP sources.
+> check the current version against official NovaRP (Mirage) sources.
 > All events and organisations are part of a GTA 5 roleplay.
  
 ---
  
 ## 🇷🇺 Русский
  
-Шпаргалка для сотрудников **SAHP (San Andreas Highway Patrol)** на RP-сервере **NovaRP** в **GTA 5**.
+Шпаргалка для сотрудников **SAHP (San Andreas Highway Patrol)** в RP-проекте **NovaRP** в **GTA 5**, сервер **Mirage**.
 Здесь собраны все законы штата San Andreas, которые нужны на службе и на экзамене, а встроенный тест помогает к нему подготовиться.
  
 🔗 **Сайт:** https://sahpnovarp.vercel.app/SAHP_v3.html
@@ -86,8 +76,9 @@ A practice test for the SAHP exam:
 - в конце показывается **разбор ошибок** с правильными ответами и ссылкой на статью.
  
 
+
  
 > ⚠️ Шпаргалка неофициальная, её сделал игрок для удобства. Законы на сервере могут меняться,
-> поэтому актуальную редакцию всегда сверяй с официальными источниками NovaRP.
+> поэтому актуальную редакцию всегда сверяй с официальными источниками NovaRP (Mirage).
 > Все события и организации относятся к ролевой игре в GTA 5.
  

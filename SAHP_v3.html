@@ -175,6 +175,8 @@ html[data-theme="light"] .money{color:#c62828}
 @keyframes dmSpark{0%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.75)}}
 .dm-boom{position:fixed;z-index:204;pointer-events:none;border-radius:50%}
 .dm-flash{position:fixed;inset:0;z-index:198;pointer-events:none;background:radial-gradient(circle,rgba(255,170,60,.35),rgba(255,90,30,0) 65%)}
+
+.cc-crack{position:fixed;inset:0;z-index:199;pointer-events:none}
 </style>
 </head>
 <body>
@@ -189,7 +191,7 @@ html[data-theme="light"] .money{color:#c62828}
       <div class="t">SAHP</div>
       <div class="s">УК · УПК · ДК · АК · Закон о территориях · Устав SAHP</div>
     </div>
-    <div class="head-btns"><button class="icon-btn" id="snowBtn" title="Снег вкл/выкл">❄️</button><button class="icon-btn" id="themeBtn" title="Светлая/тёмная тема">🌙</button></div>
+    <div class="head-btns"><button class="icon-btn" id="snowBtn" title="Зима / лето">❄️</button><button class="icon-btn" id="themeBtn" title="Светлая/тёмная тема">🌙</button></div>
   </div>
 
   <input id="q" class="search" placeholder="Поиск: УК 15.4, УПК 10, АК 6.1, слово или ★★★★★" autocomplete="off">
@@ -221,6 +223,10 @@ const TABS = [
   {id:'ai', label:'🤖 Спросить ИИ'}
 ];
 let curTab = 'all', query = '';
+// Сезон оформления: 'winter' — снег, снежки, Дед Мороз; 'summer' — сакура, кокосы, Дед Мороз в отпуске
+let season = 'winter';
+try { season = localStorage.getItem('sahp-season') || (localStorage.getItem('sahp-snow') === 'off' ? 'summer' : 'winter'); } catch(e) {}
+const isSummer = () => season === 'summer';
 let favs = {};
 try { favs = JSON.parse(localStorage.getItem('sahp-fav') || '{}'); } catch(e) {}
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -524,7 +530,7 @@ function quizHtml(){
     return '<div class="quiz"><div class="qz-big">📝 Тест по законодательству</div>'
       + '<div>'+QUIZ_LEN+' вопросов по УК, ДК, УПК, АК и Уставу SAHP: статьи, наказания, уровни розыска, звания и дисциплина.</div>'
       + '<div style="margin-top:6px">Можно ошибиться <b>'+QUIZ_MAX_MISTAKES+' раза</b>. '+(QUIZ_MAX_MISTAKES+1)+'-я ошибка — тест не сдан.</div>'
-      + '<div style="color:var(--muted);font-size:13px;margin-top:6px">🎅 Иногда Дед Мороз кидает снежок — успей нажать на него и получишь доп. ❤️. Но в некоторых снежках спрятана бомба 💣, и по виду их не отличить: отобьёшь бомбу — потеряешь сердце, пропустишь снежок — ничего не будет. Каждый запуск — новые вопросы: уже попавшиеся не повторяются, пока не пройдёшь все. Минимум 6 вопросов — по Уставу (структура и звания, обязанности и запреты, дисциплина).</div>'
+      + '<div style="color:var(--muted);font-size:13px;margin-top:6px">'+(isSummer() ? '🌴 Иногда Дед Мороз в отпуске кидает кокос' : '🎅 Иногда Дед Мороз кидает снежок')+' — успей нажать и получишь доп. ❤️. Но в некоторых спрятана бомба 💣, по виду не отличить: отобьёшь бомбу — потеряешь сердце, пропустишь — ничего не будет. Каждый запуск — новые вопросы: уже попавшиеся не повторяются, пока не пройдёшь все. Минимум 6 вопросов — по Уставу (структура и звания, обязанности и запреты, дисциплина).</div>'
       + '<button class="qz-btn" onclick="quizStart()">Начать тест</button></div>';
   }
   const failed = quiz.mistakes > quizMax();
@@ -845,7 +851,85 @@ function snowballSplat(cx, cy){
   setTimeout(() => splat.remove(), 1700);
   return splat;
 }
+
+/* ===== Лето: кокос в лицо за ошибку ===== */
+const COCO_SVG = (id) => `<defs>
+  <radialGradient id="cc${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#a0663a"/><stop offset=".55" stop-color="#6b3f1f"/><stop offset="1" stop-color="#3b2110"/></radialGradient>
+  <pattern id="ccf${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+    <path d="M0 3 H14 M0 9 H9 M4 12 H14" stroke="#2c1809" stroke-width="1.6" opacity=".55"/><path d="M2 6 H12" stroke="#c4875a" stroke-width="1" opacity=".5"/></pattern>
+  </defs>
+  <circle r="92" fill="url(#cc${id})"/><circle r="92" fill="url(#ccf${id})"/>
+  <ellipse cx="-30" cy="-36" rx="30" ry="18" fill="#d9a070" opacity=".25" transform="rotate(-30 -30 -36)"/>
+  <g transform="translate(18 26)"><circle cx="-14" cy="-6" r="9" fill="#24130a"/><circle cx="14" cy="-6" r="9" fill="#24130a"/><circle cx="0" cy="16" r="9" fill="#24130a"/></g>`;
+function coconutHit(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const W = innerWidth, H = innerHeight, size = Math.min(W, H)*0.42;
+  const el = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  el.setAttribute('width', size); el.setAttribute('height', size); el.setAttribute('viewBox','-100 -100 200 200');
+  el.style.cssText = `position:fixed;left:${W/2-size/2}px;top:${H/2-size/2}px;z-index:200;pointer-events:none;overflow:visible;filter:drop-shadow(0 10px 25px rgba(0,0,0,.45))`;
+  el.innerHTML = COCO_SVG('h');
+  document.body.appendChild(el);
+  const a = Math.random()*Math.PI*2;
+  el.animate([{transform:`translate(${Math.cos(a)*W*0.7}px,${Math.sin(a)*H*0.7}px) scale(.08) rotate(0)`},{transform:'translate(0,0) scale(1.5) rotate(260deg)'}],
+    {duration:550, easing:'cubic-bezier(.3,.1,.6,1)', fill:'forwards'});
+  setTimeout(() => { el.remove(); coconutCrack(W/2, H/2); }, 540);
+}
+function coconutCrack(cx, cy){
+  const W = innerWidth, H = innerHeight, NS = 'http://www.w3.org/2000/svg';
+  const sv = document.createElementNS(NS,'svg'); sv.classList.add('cc-crack');
+  sv.setAttribute('width', W); sv.setAttribute('height', H);
+  let g = '';
+  // трещины по «стеклу»
+  const L = Math.max(W, H)*0.45;
+  for (let k=0;k<11;k++){
+    let a = k/11*Math.PI*2 + Math.random()*0.35, x = cx, y = cy, d = '';
+    d += `M${x} ${y}`;
+    const len = L*(0.45 + Math.random()*0.55), steps = 4 + (Math.random()*3|0);
+    for (let s2=0;s2<steps;s2++){ a += (Math.random()-0.5)*0.5; x += Math.cos(a)*len/steps; y += Math.sin(a)*len/steps; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
+    g += `<path d="${d}" stroke="rgba(255,255,255,.85)" stroke-width="${1.2+Math.random()*1.4}" fill="none" stroke-linejoin="round"/>`;
+  }
+  for (let ring=1; ring<=2; ring++){ // кольца трещин
+    let d = ''; const rr = L*0.16*ring*(0.9+Math.random()*0.3);
+    for (let k=0;k<=12;k++){ const a = k/12*Math.PI*2, r = rr*(0.85+Math.random()*0.3); d += (k?' L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1); }
+    g += `<path d="${d}" stroke="rgba(255,255,255,.6)" stroke-width="1.2" fill="none"/>`;
+  }
+  // капли кокосового молока
+  for (let k=0;k<14;k++){
+    const a = Math.random()*Math.PI*2, d = L*(0.08+Math.random()*0.3), r = 5+Math.random()*13;
+    g += `<ellipse cx="${cx+Math.cos(a)*d}" cy="${cy+Math.sin(a)*d}" rx="${r}" ry="${r*(0.8+Math.random()*0.5)}" fill="#fffaf0" opacity=".92"/>`;
+  }
+  g += `<circle cx="${cx}" cy="${cy}" r="${L*0.05}" fill="#fffaf0"/>`;
+  sv.innerHTML = g;
+  document.body.appendChild(sv);
+  sv.animate([{opacity:0},{opacity:1, offset:.06},{opacity:1, offset:.6},{opacity:0}], {duration:1500, easing:'ease-out', fill:'forwards'});
+  const qz = document.querySelector('.quiz');
+  if (qz){ qz.classList.remove('sb-shake'); void qz.offsetWidth; qz.classList.add('sb-shake'); setTimeout(() => qz.classList.remove('sb-shake'), 300); }
+  setTimeout(() => sv.remove(), 1550);
+}
+function coconutOpen(cx, cy, r){ // отбил кокос: раскалывается на половинки + брызги молока
+  const NS = 'http://www.w3.org/2000/svg', parts = [];
+  [-1, 1].forEach(side => {
+    const h = document.createElementNS(NS,'svg'), sz = r*2;
+    h.setAttribute('width', sz); h.setAttribute('height', sz); h.setAttribute('viewBox','-100 -100 200 200');
+    h.style.cssText = `position:fixed;left:${cx-sz/2}px;top:${cy-sz/2}px;z-index:204;pointer-events:none;overflow:visible`;
+    h.innerHTML = `<defs><clipPath id="half${side}"><rect x="${side<0?-100:0}" y="-100" width="100" height="200"/></clipPath></defs>`
+      + `<g clip-path="url(#half${side})">${COCO_SVG('o'+side)}<circle r="74" fill="#fffaf0"/><circle r="74" fill="none" stroke="#e8dcc4" stroke-width="6"/></g>`;
+    document.body.appendChild(h); parts.push(h);
+    h.animate([{transform:'translate(0,0) rotate(0)', opacity:1},{transform:`translate(${side*r*2.2}px,${r*2.5}px) rotate(${side*120}deg)`, opacity:0}],
+      {duration:900, easing:'cubic-bezier(.3,.2,.6,1)', fill:'forwards'});
+  });
+  for (let k=0;k<16;k++){
+    const d = document.createElement('div'), pr = 4 + Math.random()*8;
+    d.style.cssText = `position:fixed;left:${cx-pr}px;top:${cy-pr}px;width:${pr*2}px;height:${pr*2}px;border-radius:50%;background:#fffaf0;z-index:204;pointer-events:none`;
+    document.body.appendChild(d); parts.push(d);
+    const a = Math.random()*Math.PI*2, v = r*(1.2+Math.random()*2);
+    d.animate([{transform:'translate(0,0)', opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v + 90}px) scale(.4)`, opacity:0}],
+      {duration:700 + Math.random()*300, easing:'cubic-bezier(.1,.7,.3,1)', fill:'forwards'});
+  }
+  setTimeout(() => parts.forEach(p => p.remove()), 1100);
+}
 function snowballHit(){
+  if (isSummer()) { coconutHit(); return; }
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const side = Math.random()*Math.PI*2;
   const ball = document.createElement('div'); ball.className = 'sb-ball';
@@ -901,19 +985,36 @@ const DM_SVG = `
   </g>
 </svg>`;
 
+
+function dmSummerSvg(){ // Дед Мороз в отпуске: гавайская рубашка, соломенная шляпа, очки
+  let v = DM_SVG
+    .replace('<stop offset="0" stop-color="#e0283a"/><stop offset="1" stop-color="#a8121f"/>', '<stop offset="0" stop-color="#22c1b4"/><stop offset="1" stop-color="#0f8a80"/>')
+    .replace('<path d="M72 76 Q72 30 112 26 Q150 28 150 76 Z" fill="url(#dmCoat)"/>', '<ellipse cx="111" cy="70" rx="62" ry="12" fill="#e9c46a"/><path d="M80 70 Q82 34 111 32 Q140 34 142 70 Z" fill="#f2d48a"/><path d="M82 62 H140" stroke="#e05a47" stroke-width="7"/>')
+    .replace('<rect x="66" y="64" width="90" height="20" rx="10" fill="url(#dmFur)"/>', '')
+    .replace('<circle cx="112" cy="24" r="9" fill="url(#dmFur)"/>', '')
+    .replace('<path d="M62 214 h96" stroke="#f5c542" stroke-width="7" stroke-linecap="round"/>',
+      '<g fill="#ffd166"><circle cx="76" cy="190" r="9"/><circle cx="146" cy="176" r="8"/><circle cx="84" cy="262" r="10"/><circle cx="150" cy="246" r="9"/></g>'
+      + '<g fill="#ff6b8b"><circle cx="76" cy="190" r="4"/><circle cx="146" cy="176" r="3.5"/><circle cx="84" cy="262" r="4.5"/><circle cx="150" cy="246" r="4"/></g>')
+    .replace('<g class="dm-eyes">', '<g class="dm-eyes" opacity="0">')
+    .replace('<circle cx="110" cy="100" r="8" fill="#f09b7c"/>',
+      '<circle cx="110" cy="100" r="8" fill="#f09b7c"/><g><rect x="84" y="80" width="22" height="15" rx="6" fill="#1b1b1f"/><rect x="114" y="80" width="22" height="15" rx="6" fill="#1b1b1f"/>'
+      + '<path d="M106 86 H114" stroke="#1b1b1f" stroke-width="3"/><path d="M88 84 l8 -2" stroke="#fff" stroke-width="2" opacity=".6"/></g>');
+  return v.replace(/fill="#d8232f"/g, 'fill="#f4b993"');
+}
 function dedMorozThrow(){
   if (dmBusy || curTab !== 'test' || !quiz) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   dmBusy = true; sbDefs();
   const W = innerWidth, H = innerHeight;
   const fromLeft = Math.random() < 0.5;
-  const dm = document.createElement('div'); dm.className = 'dm'; dm.innerHTML = DM_SVG;
+  const summer = isSummer();
+  const dm = document.createElement('div'); dm.className = 'dm'; dm.innerHTML = summer ? dmSummerSvg() : DM_SVG;
   const svg = dm.firstElementChild; svg.style.height = '100%'; svg.style.width = 'auto'; svg.style.display = 'block';
   if (!fromLeft) svg.style.transform = 'scaleX(-1)';
   dm.style[fromLeft ? 'left' : 'right'] = '0';
   document.body.appendChild(dm);
   const bomb = Math.random() < DM_BOMB_CHANCE;
-  const hint = document.createElement('div'); hint.className = 'dm-hint'; hint.textContent = '🎅 Отбить снежок? +❤️… или 💣 −❤️. Рискнёшь?';
+  const hint = document.createElement('div'); hint.className = 'dm-hint'; hint.textContent = summer ? '🌴 Отбить кокос? +❤️… или 💣 −❤️. Рискнёшь?' : '🎅 Отбить снежок? +❤️… или 💣 −❤️. Рискнёшь?';
   document.body.appendChild(hint);
   const sgn = fromLeft ? -1 : 1;
   const enter = dm.animate([{transform:`translateX(${sgn*110}%)`},{transform:`translateX(${-sgn*4}%)`, offset:.8},{transform:'translateX(0)'}], {duration:650, easing:'ease-out', fill:'forwards'});
@@ -939,7 +1040,8 @@ function dedMorozThrow(){
       ball.classList.add('dm-ball');
       ball.setAttribute('width', size); ball.setAttribute('height', size); ball.setAttribute('viewBox','-120 -120 240 240');
       ball.style.left = (tx - size/2)+'px'; ball.style.top = (ty - size/2)+'px';
-      ball.innerHTML = '<defs><radialGradient id="dmB" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#f4f8ff"/>'
+      if (summer) ball.innerHTML = '<circle r="118" fill="transparent"/>' + COCO_SVG('d');
+      else ball.innerHTML = '<defs><radialGradient id="dmB" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#f4f8ff"/>'
         + '<stop offset=".7" stop-color="#d6e4f5"/><stop offset="1" stop-color="#a9bfdb"/></radialGradient></defs>'
         + '<circle r="118" fill="transparent"/><circle r="92" fill="url(#dmB)"/>'
         ;
@@ -963,7 +1065,7 @@ function dedMorozThrow(){
           cleanup(700);
           return;
         }
-        dmPoof(cx, cy, Math.max(20, r.width*0.35));
+        if (summer) coconutOpen(cx, cy, Math.max(30, r.width*0.4)); else dmPoof(cx, cy, Math.max(20, r.width*0.35));
         let txt = '+❤️ Отбил!';
         if (quiz && quiz.bonus < DM_MAX_BONUS){ quiz.bonus++; if (curTab === 'test') render(); } else txt = 'Отбил! 👏';
         dmPlus(cx, cy, txt);
@@ -973,7 +1075,7 @@ function dedMorozThrow(){
       flight.finished.then(() => {
         if (finished) return; finished = true;
         ball.remove();
-        const sp = snowballSplat(tx, ty); sp.style.animationDelay = '0s';
+        if (summer) coconutCrack(tx, ty); else { const sp = snowballSplat(tx, ty); sp.style.animationDelay = '0s'; }
         svg.querySelector('.dm-mouth').setAttribute('d','M98 118 Q110 132 122 118');
         dm.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}], {duration:600});
         cleanup(700);
@@ -1035,43 +1137,77 @@ function dmBoom(cx, cy, r){
 
 render();
 
-/* ===== Падающий снег ❄️ ===== */
+/* ===== Падающий снег ❄️ / лепестки сакуры 🌸 ===== */
 (function(){
   const cv = document.createElement('canvas'); cv.id = 'snow'; document.body.appendChild(cv);
   const ctx = cv.getContext('2d'); const btn = document.getElementById('snowBtn');
-  let on = true, flakes = [], W = 0, H = 0, raf = 0, last = 0;
-  try { on = localStorage.getItem('sahp-snow') !== 'off'; } catch(e) {}
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && localStorage.getItem('sahp-snow') === null) on = false;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let flakes = [], W = 0, H = 0, raf = 0, last = 0;
   function size(){
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const n = Math.round(Math.min(120, W*H/12000));
+    const n = Math.round(Math.min(isSummer() ? 45 : 120, W*H/(isSummer() ? 26000 : 12000)));
+    flakes = flakes.filter(f => f.kind === season);
     while (flakes.length < n) flakes.push(make(true));
     flakes.length = n;
   }
   function make(anyY){
+    if (isSummer()){
+      const r = 5 + Math.random()*5;
+      return {kind:'summer', x: Math.random()*W, y: anyY ? Math.random()*H : -15, r, vy: 0.45 + Math.random()*0.5, vx: 0.25 + Math.random()*0.45,
+        sway: Math.random()*Math.PI*2, sw: 0.6 + Math.random()*0.9, rot: Math.random()*Math.PI*2, vr: (Math.random()-0.5)*0.04,
+        flip: Math.random()*Math.PI*2, vf: 0.03 + Math.random()*0.04, a: 0.75 + Math.random()*0.25, c: Math.random() < 0.5 ? '#ffc4d6' : '#ffb0c8'};
+    }
     const r = Math.random()*2.2 + 0.8;
-    return {x: Math.random()*W, y: anyY ? Math.random()*H : -5, r, vy: 0.35 + r*0.35, sway: Math.random()*Math.PI*2, sw: 0.4 + Math.random()*0.8, a: 0.45 + Math.random()*0.5};
+    return {kind:'winter', x: Math.random()*W, y: anyY ? Math.random()*H : -5, r, vy: 0.35 + r*0.35, sway: Math.random()*Math.PI*2, sw: 0.4 + Math.random()*0.8, a: 0.45 + Math.random()*0.5};
+  }
+  function petal(f){
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.scale(Math.cos(f.flip), 1);
+    const r = f.r;
+    ctx.beginPath(); ctx.moveTo(0, -r);
+    ctx.bezierCurveTo(r*0.9, -r*0.9, r*0.9, r*0.6, 0, r);
+    ctx.bezierCurveTo(-r*0.9, r*0.6, -r*0.9, -r*0.9, 0, -r);
+    ctx.fillStyle = f.c; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(-r*0.18, -r*0.62); ctx.lineTo(r*0.18, -r*0.62); ctx.closePath();
+    ctx.globalCompositeOperation = 'destination-out'; ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
   }
   function frame(t){
     const dt = Math.min(50, t - (last || t)) / 16.7; last = t;
     ctx.clearRect(0,0,W,H);
     const light = document.documentElement.getAttribute('data-theme') === 'light';
-    ctx.fillStyle = light ? '#8fb3d9' : '#ffffff';
+    if (!isSummer()) ctx.fillStyle = light ? '#8fb3d9' : '#ffffff';
     for (const f of flakes){
-      f.sway += 0.01*dt; f.y += f.vy*dt; f.x += Math.sin(f.sway)*f.sw*0.5*dt;
-      if (f.y > H+5){ Object.assign(f, make(false)); }
-      if (f.x > W+5) f.x = -5; else if (f.x < -5) f.x = W+5;
-      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+      if (f.kind === 'summer'){
+        f.sway += 0.012*dt; f.rot += f.vr*dt; f.flip += f.vf*dt;
+        f.y += f.vy*dt; f.x += (f.vx + Math.sin(f.sway)*f.sw)*0.6*dt;
+        if (f.y > H+15){ Object.assign(f, make(false)); }
+        if (f.x > W+15) f.x = -15;
+        ctx.globalAlpha = f.a; petal(f);
+      } else {
+        f.sway += 0.01*dt; f.y += f.vy*dt; f.x += Math.sin(f.sway)*f.sw*0.5*dt;
+        if (f.y > H+5){ Object.assign(f, make(false)); }
+        if (f.x > W+5) f.x = -5; else if (f.x < -5) f.x = W+5;
+        ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
     raf = requestAnimationFrame(frame);
   }
   function start(){ if (raf) return; cv.style.display = 'block'; last = 0; raf = requestAnimationFrame(frame); }
   function stop(){ cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0,0,W,H); cv.style.display = 'none'; }
-  function apply(){ btn.style.opacity = on ? '1' : '.45'; on && !document.hidden ? start() : stop(); }
-  btn.onclick = () => { on = !on; try { localStorage.setItem('sahp-snow', on ? 'on' : 'off'); } catch(e) {} apply(); };
+  function apply(){
+    btn.textContent = isSummer() ? '🌸' : '❄️';
+    btn.title = isSummer() ? 'Лето: сакура и кокосы (нажми — зима)' : 'Зима: снег и снежки (нажми — лето)';
+    (!reduce && !document.hidden) ? start() : stop();
+  }
+  btn.onclick = () => {
+    season = isSummer() ? 'winter' : 'summer';
+    try { localStorage.setItem('sahp-season', season); } catch(e) {}
+    flakes = []; size(); apply();
+    if (curTab === 'test') render();
+  };
   document.addEventListener('visibilitychange', apply);
   addEventListener('resize', size);
   size(); apply();

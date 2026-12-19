@@ -509,12 +509,12 @@ function quizAnswer(k){
   if (!quiz || quiz.answered !== null) return;
   const q = quiz.qs[quiz.i];
   const wrong = q.opts[k] !== q.ans;
-  if (wrong){ quiz.mistakes++; quiz.wrong.push({q, picked:q.opts[k]}); (TROLL_AT.includes(quiz.mistakes) && !trollBusy) ? trollAttack() : snowballHit(); }
+  if (wrong){ quiz.mistakes++; quiz.wrong.push({q, picked:q.opts[k]}); (!trollBusy && (TROLL_AT.includes(quiz.mistakes) || Math.random() < TROLL_CHANCE)) ? trollAttack() : snowballHit(); }
   quiz.i++;
   render(); window.scrollTo(0,0);
   // Дед Мороз иногда кидает бонусный снежок: отбей — получи доп. сердце
   const alive = quiz.i < quiz.qs.length && quiz.mistakes <= quizMax();
-  if (!wrong && alive && quiz.i >= 2 && quiz.dm < DM_PER_TEST && !dmBusy && Math.random() < DM_CHANCE){
+  if (!wrong && alive && quiz.i >= 1 && quiz.dm < DM_PER_TEST && !dmBusy && Math.random() < DM_CHANCE){
     quiz.dm++; setTimeout(dedMorozThrow, 450);
   }
 }
@@ -951,7 +951,7 @@ function snowballHit(){
 
 
 /* ===== Дед Мороз кидает снежок: успей отбить — получишь доп. сердце ===== */
-const DM_CHANCE = 0.3, DM_PER_TEST = 3, DM_MAX_BONUS = 3;
+const DM_CHANCE = 0.5, DM_PER_TEST = 5, DM_MAX_BONUS = 3;
 let DM_BOMB_CHANCE = 0.35;
 let dmBusy = false;
 const DM_SVG = `
@@ -1146,7 +1146,8 @@ function dmBoom(cx, cy, r){
 
 
 /* ===== Тролль-эльф с пушкой, стреляющей ёлкой (на 3-й и 5-й ошибке) ===== */
-const TROLL_AT = [3, 5];
+const TROLL_AT = [3, 5];      // на этих ошибках тролль приходит всегда
+const TROLL_CHANCE = 0.6;     // на остальных ошибках — с этой вероятностью
 let trollBusy = false;
 const TROLL_SVG = `
 <svg class="tr-troll" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">

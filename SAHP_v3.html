@@ -1274,6 +1274,47 @@ function trSay(text){
   } catch(e) {}
 }
 
+
+function trollSummerSvg(){ // летний тролль: гавайская рубашка, шорты, соломенная шляпа, очки, шлёпанцы
+  return TROLL_SVG
+    .replace('<stop offset="0" stop-color="#2fa04b"/><stop offset="1" stop-color="#1d6f33"/>', '<stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e2581a"/>')
+    .replace('<path d="M52 250 l12 12 l12 -12 l12 12 l12 -12 l12 12 l12 -12 l12 12 l12 -12" stroke="#f5c542" stroke-width="5" fill="none"/>',
+      '<g fill="#fff2a8"><circle cx="76" cy="190" r="8"/><circle cx="122" cy="186" r="7"/><circle cx="70" cy="236" r="8"/><circle cx="128" cy="236" r="8"/><circle cx="100" cy="244" r="6"/></g>'
+      + '<g fill="#e63946"><circle cx="76" cy="190" r="3.5"/><circle cx="122" cy="186" r="3"/><circle cx="70" cy="236" r="3.5"/><circle cx="128" cy="236" r="3.5"/><circle cx="100" cy="244" r="2.5"/></g>'
+      + '<path d="M86 170 L100 200 L114 170" stroke="#fff" stroke-width="4" fill="none"/>')
+    .replace('<rect x="58" y="208" width="84" height="10" fill="#6b3f1f"/><rect x="92" y="205" width="16" height="16" rx="2" fill="#f5c542"/>', '')
+    .replace('<path d="M78 250 L72 292 L92 292 L94 250 Z M106 250 L108 292 L128 292 L122 250 Z" fill="#c0392b"/>',
+      '<path d="M66 250 L64 274 L96 274 L98 250 Z M102 250 L104 274 L136 274 L134 250 Z" fill="#3a86ff"/><path d="M64 262 H96 M104 262 H136" stroke="#9ec5ff" stroke-width="3"/>'
+      + '<path d="M74 274 L74 292 L88 292 L90 274 Z M110 274 L112 292 L126 292 L126 274 Z" fill="url(#trSkin)"/>')
+    .replace('<path d="M62 292 Q70 280 92 290 L92 298 L60 298 Z M108 290 Q130 280 140 292 L140 298 L108 298 Z" fill="#6b3f1f"/>',
+      '<rect x="62" y="291" width="32" height="7" rx="3.5" fill="#ffd60a"/><rect x="108" y="291" width="32" height="7" rx="3.5" fill="#ffd60a"/><path d="M80 291 L76 284 M84 291 L88 284 M122 291 L118 284 M126 291 L130 284" stroke="#e63946" stroke-width="3"/>')
+    // шапка эльфа → соломенная шляпа
+    .replace('<path d="M44 74 Q100 30 156 74 Q120 20 70 10 Q96 34 44 74 Z" fill="#d6283a"/>',
+      '<ellipse cx="100" cy="66" rx="86" ry="16" fill="#e9c46a"/><path d="M56 66 Q58 22 100 20 Q142 22 144 66 Z" fill="#f2d48a"/><path d="M58 56 H142" stroke="#e63946" stroke-width="8"/>'
+      + '<path d="M20 66 Q100 84 180 66" stroke="#c9a24a" stroke-width="3" fill="none"/>')
+    .replace('<path d="M70 10 Q40 0 26 22" stroke="#d6283a" stroke-width="12" fill="none" stroke-linecap="round"/>', '')
+    .replace('<circle cx="24" cy="26" r="9" fill="#f5c542"/>', '')
+    .replace('<path d="M40 76 Q100 50 160 76 L158 88 Q100 64 42 88 Z" fill="#fff"/>', '')
+    // очки поверх глаз
+    .replace('<circle cx="84" cy="101" r="2.5" fill="#fff"/><circle cx="130" cy="101" r="2.5" fill="#fff"/>',
+      '<g class="tr-shades"><rect x="58" y="94" width="36" height="20" rx="8" fill="#14141a"/><rect x="106" y="94" width="36" height="20" rx="8" fill="#14141a"/>'
+      + '<path d="M94 102 H106" stroke="#14141a" stroke-width="4"/><path d="M64 99 l12 -3 M112 99 l12 -3" stroke="#fff" stroke-width="2.5" opacity=".7"/></g>');
+}
+function trPalmImpact(cx, cy){ // лето: трещины + листья + кокосы сыпятся
+  coconutCrack(cx, cy, true);
+  const parts = [];
+  for (let k=0;k<18;k++){
+    const p = document.createElement('div'), leaf = k < 12;
+    const w = leaf ? 8 : 18, h = leaf ? 26 : 18;
+    p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${w}px;height:${h}px;z-index:204;pointer-events:none;`
+      + (leaf ? `border-radius:0 100% 0 100%;background:${k%2?'#2fa84f':'#7cc96b'}` : 'border-radius:50%;background:radial-gradient(circle at 35% 30%,#a0663a,#4a2a12)');
+    document.body.appendChild(p); parts.push(p);
+    const a = Math.random()*Math.PI*2, v = 90 + Math.random()*200;
+    p.animate([{transform:'translate(0,0) rotate(0)', opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v + (leaf?140:260)}px) rotate(${Math.random()*720}deg)`, opacity:0}],
+      {duration:1000 + Math.random()*500, easing: leaf ? 'cubic-bezier(.1,.6,.3,1)' : 'cubic-bezier(.3,0,.7,1)', fill:'forwards'});
+  }
+  setTimeout(() => parts.forEach(p => p.remove()), 1600);
+}
 function trollAttack(){
   if (trollBusy) return; trollBusy = true;
   const W = innerWidth, H = innerHeight, summer = isSummer();
@@ -1281,7 +1322,7 @@ function trollAttack(){
   const scene = document.createElement('div'); scene.className = 'tr-scene';
   scene.style[fromLeft ? 'left' : 'right'] = '0';
   if (!fromLeft) scene.style.flexDirection = 'row-reverse';
-  scene.innerHTML = TROLL_SVG + CANNON_SVG;
+  scene.innerHTML = (summer ? trollSummerSvg() : TROLL_SVG) + CANNON_SVG;
   document.body.appendChild(scene);
   const troll = scene.querySelector('.tr-troll'), cannon = scene.querySelector('.tr-cannon');
   troll.style.height = '100%'; cannon.style.height = '52%';
@@ -1327,7 +1368,7 @@ function trollAttack(){
     // 4) попадание
     setTimeout(() => {
       tree.remove();
-      trTreeImpact(tx, ty, summer);
+      summer ? trPalmImpact(tx, ty) : trTreeImpact(tx, ty, false);
       // 5) тролль ликует: шире ухмылка, пляшет, машет руками
       troll.querySelector('.tr-grin').animate([{transform:'scale(1)'},{transform:'scale(1.25)'}], {duration:200, fill:'forwards', transformOrigin:'100px 140px'});
       troll.querySelector('.tr-grin').style.transformOrigin = '100px 140px';

@@ -1152,7 +1152,7 @@ let trollBusy = false;
 const TROLL_SVG = `
 <svg class="tr-troll" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <radialGradient id="trSkin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#9ee06b"/><stop offset="1" stop-color="#4f9a2f"/></radialGradient>
+    <radialGradient id="trSkin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#9aab5c"/><stop offset=".6" stop-color="#6f8040"/><stop offset="1" stop-color="#4a5a2a"/></radialGradient>
     <linearGradient id="trTunic" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2fa04b"/><stop offset="1" stop-color="#1d6f33"/></linearGradient>
   </defs>
   <g class="tr-body">
@@ -1169,7 +1169,7 @@ const TROLL_SVG = `
     <g class="tr-armR" style="transform-origin:134px 178px"><path d="M134 178 Q160 200 166 230" stroke="url(#trSkin)" stroke-width="18" stroke-linecap="round" fill="none"/>
       <circle cx="167" cy="236" r="12" fill="url(#trSkin)"/></g>
     <!-- голова -->
-    <g class="tr-head" style="transform-origin:100px 150px">
+    <g class="tr-head" style="transform-origin:100px 150px"><g transform="translate(0 8)">
       <path d="M40 92 L4 70 L46 112 Z M160 92 L196 70 L154 112 Z" fill="url(#trSkin)"/>
       <path d="M40 92 L14 76 L44 104 Z M160 92 L186 76 L156 104 Z" fill="#3f7f24" opacity=".5"/>
       <ellipse cx="100" cy="108" rx="62" ry="56" fill="url(#trSkin)"/>
@@ -1178,22 +1178,45 @@ const TROLL_SVG = `
       <path d="M70 10 Q40 0 26 22" stroke="#d6283a" stroke-width="12" fill="none" stroke-linecap="round"/>
       <circle cx="24" cy="26" r="9" fill="#f5c542"/>
       <path d="M40 76 Q100 50 160 76 L158 88 Q100 64 42 88 Z" fill="#fff"/>
-      <!-- брови и глаза-щёлочки -->
-      <path d="M62 92 l26 8 M138 92 l-26 8" stroke="#2e5a17" stroke-width="6" stroke-linecap="round"/>
-      <path class="tr-eyeL" d="M66 106 Q76 100 88 106" stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="tr-eyeR" d="M112 106 Q124 100 134 106" stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <circle cx="84" cy="101" r="2.5" fill="#fff"/><circle cx="130" cy="101" r="2.5" fill="#fff"/>
-      <!-- нос -->
-      <ellipse cx="100" cy="118" rx="12" ry="9" fill="#5ea83a"/><circle cx="95" cy="119" r="2" fill="#2e5a17"/><circle cx="105" cy="119" r="2" fill="#2e5a17"/>
-      <!-- ухмылка с зубами -->
-      <g class="tr-grin">
-        <path d="M56 128 Q100 168 144 128 Q100 146 56 128 Z" fill="#5a0d14"/>
-        <path d="M60 130 L66 140 L72 133 L78 143 L84 135 L90 145 L96 136 L102 146 L108 136 L114 145 L120 135 L126 143 L132 133 L138 140 L142 130 Q100 146 60 130 Z" fill="#fffbe6"/>
-        <path d="M72 150 L78 142 L84 152 L92 145 L100 155 L108 145 L116 152 L122 142 L128 150 Q100 166 72 150 Z" fill="#fffbe6"/>
-        <path d="M56 128 Q100 168 144 128" stroke="#2e5a17" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- брови и безумные глаза -->
+      <path d="M58 82 Q74 72 92 84 M108 84 Q126 72 142 82" stroke="#3c4a20" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <g class="tr-eyes">
+        <ellipse cx="76" cy="98" rx="14" ry="15" fill="#f1e9c6" stroke="#3c4a20" stroke-width="3"/><ellipse cx="124" cy="98" rx="14" ry="15" fill="#f1e9c6" stroke="#3c4a20" stroke-width="3"/>
+        <g class="tr-pupils"><circle cx="78" cy="99" r="3.2" fill="#111"/><circle cx="122" cy="99" r="3.2" fill="#111"/></g>
+        <path d="M64 92 Q70 88 74 90 M112 90 Q118 88 120 92" stroke="#fff" stroke-width="2" opacity=".8" fill="none"/>
       </g>
-      <circle cx="64" cy="124" r="7" fill="#ff7b8a" opacity=".45"/><circle cx="136" cy="124" r="7" fill="#ff7b8a" opacity=".45"/>
-    </g>
+      <!-- нос -->
+      
+      <!-- безумная ухмылка от уха до уха с острыми зубами -->
+      <g class="tr-grin" style="transform-origin:100px 135px">
+        <path d="M42 118 Q100 136 158 118 Q156 150 136 160 Q100 178 64 160 Q44 150 42 118 Z" fill="#3a0910"/>
+        <path d="M70 150 Q100 166 130 150 Q100 158 70 150 Z" fill="#b8323f"/>
+        <path d="M48.0 119.8 L48.7 130.8 L54.5 122.4 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M55.0 122.6 L57.2 129.9 L60.3 124.6 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M66.6 126.9 L70.9 140.5 L74.2 129.2 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M75.0 129.5 L80.6 138.2 L81.8 131.1 Z" fill="#f4ebc0" stroke="#8a7a3a" stroke-width=".8"/><path d="M82.4 131.2 L87.2 145.3 L89.9 132.4 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M90.7 132.5 L92.1 146.7 L98.6 133.0 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M99.5 133.0 L103.0 149.5 L106.8 132.7 Z" fill="#d9c477" stroke="#8a7a3a" stroke-width=".8"/><path d="M107.3 132.7 L107.9 148.8 L113.4 131.9 Z" fill="#f4ebc0" stroke="#8a7a3a" stroke-width=".8"/><path d="M114.2 131.8 L121.6 141.8 L123.2 129.9 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M123.9 129.7 L126.3 145.5 L129.7 128.1 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M130.8 127.7 L135.8 136.4 L138.4 125.1 Z" fill="#d9c477" stroke="#8a7a3a" stroke-width=".8"/><path d="M139.3 124.8 L142.6 137.6 L146.3 122.1 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M146.4 122.1 L152.4 133.5 L154.6 118.8 Z" fill="#f4ebc0" stroke="#8a7a3a" stroke-width=".8"/>
+        <g class="tr-jaw"><path d="M52.0 130.9 L55.4 124.8 L60.5 139.0 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M61.3 139.6 L63.6 131.8 L67.2 144.6 Z" fill="#d9c477" stroke="#8a7a3a" stroke-width=".8"/><path d="M67.3 144.7 L72.6 135.2 L74.1 149.8 Z" fill="#f4ebc0" stroke="#8a7a3a" stroke-width=".8"/><path d="M75.1 150.5 L78.0 143.7 L84.1 155.4 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M84.3 155.5 L87.8 145.9 L90.3 157.6 Z" fill="#f4ebc0" stroke="#8a7a3a" stroke-width=".8"/><path d="M90.7 157.8 L92.4 146.3 L96.3 158.8 Z" fill="#e6d48a" stroke="#8a7a3a" stroke-width=".8"/><path d="M97.3 158.9 L98.2 146.1 L104.4 158.7 Z" fill="#d9c477" stroke="#8a7a3a" stroke-width=".8"/><path d="M105.0 158.6 L106.4 147.5 L111.6 157.1 Z" fill="#e6d48a" stroke="#8a7a3a" stroke-width=".8"/><path d="M112.2 156.9 L115.3 148.1 L117.7 154.6 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/><path d="M125.0 150.4 L130.7 137.1 L130.9 146.2 Z" fill="#f4ebc0" stroke="#8a7a3a" stroke-width=".8"/><path d="M131.6 145.6 L134.2 130.5 L137.0 141.1 Z" fill="#f4ebc0" stroke="#8a7a3a" stroke-width=".8"/><path d="M137.2 141.0 L141.9 131.1 L142.6 136.1 Z" fill="#e6d48a" stroke="#8a7a3a" stroke-width=".8"/><path d="M143.4 135.4 L147.4 125.1 L149.2 129.8 Z" fill="#efe2a2" stroke="#8a7a3a" stroke-width=".8"/></g>
+        <path d="M42 118 Q100 136 158 118 M42 118 Q44 150 64 160 Q100 178 136 160 Q156 150 158 118" stroke="#3c4a20" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M36 112 Q40 118 42 118 M164 112 Q160 118 158 118" stroke="#3c4a20" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="tr-nose"><path d="M93 90 Q88 112 94 128 Q100 142 116 140 Q126 137 120 128 Q108 126 106 110 Q105 98 107 90 Z" fill="#8a9c50" stroke="#3c4a20" stroke-width="2.5"/><path d="M97 98 Q94 114 99 126" stroke="#b5c47a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="113" cy="134" r="2.4" fill="#2e3618"/><circle cx="101" cy="112" r="3.6" fill="#9aab5c" stroke="#3c4a20" stroke-width="1.2"/></g>
+      <g fill="none" stroke="#3c4a20" stroke-linecap="round" opacity=".75">
+        <path d="M95 86 Q94 80 96 76 M105 86 Q106 80 104 76" stroke-width="2.2"/><path d="M62 116 Q76 124 90 116 M110 116 Q124 124 138 116" stroke-width="2"/>
+        <path d="M60 112 Q68 118 78 115 M140 112 Q132 118 122 115" stroke-width="2.2"/>
+        <path d="M58 104 Q64 110 72 110 M142 104 Q136 110 128 110" stroke-width="1.6"/>
+        <path d="M44 112 Q40 134 50 150 M156 112 Q160 134 150 150" stroke-width="2.4"/>
+        <path d="M50 120 Q46 134 54 144 M150 120 Q154 134 146 144" stroke-width="1.6"/>
+        <path d="M90 90 l-4 -4 M110 90 l4 -4" stroke-width="1.6"/>
+      </g>
+      <!-- обвисшие щёки -->
+      <path d="M40 118 Q34 150 52 160 Q46 140 48 122 Z M160 118 Q166 150 148 160 Q154 140 152 122 Z" fill="#62733a" opacity=".85"/>
+      <!-- бородавки -->
+      <g fill="#8e9f55" stroke="#4a5a2a" stroke-width="1"><circle cx="62" cy="86" r="3"/><circle cx="146" cy="96" r="2.6"/><circle cx="56" cy="128" r="2.4"/><circle cx="132" cy="62" r="2.2"/></g>
+      <g fill="#3c4a20"><circle cx="62" cy="83" r=".8"/><circle cx="61" cy="85" r=".6"/></g>
+      <!-- редкие волоски -->
+      <g stroke="#2e3618" stroke-width="1.6" fill="none" stroke-linecap="round">
+        <path d="M46 92 q-8 -10 -4 -20 M50 88 q-4 -12 2 -18 M154 92 q8 -10 4 -20 M150 88 q4 -12 -2 -18"/>
+        <path d="M24 84 q4 -6 2 -12 M28 88 q6 -4 6 -10 M176 84 q-4 -6 -2 -12 M172 88 q-6 -4 -6 -10"/>
+        <path d="M134 66 q4 -6 2 -10 M132 64 q-2 -6 2 -9"/>
+      </g>
+    </g></g>
   </g>
 </svg>`;
 const CANNON_SVG = `
@@ -1296,9 +1319,9 @@ function trollSummerSvg(){ // летний тролль: гавайская ру
     .replace('<circle cx="24" cy="26" r="9" fill="#f5c542"/>', '')
     .replace('<path d="M40 76 Q100 50 160 76 L158 88 Q100 64 42 88 Z" fill="#fff"/>', '')
     // очки поверх глаз
-    .replace('<circle cx="84" cy="101" r="2.5" fill="#fff"/><circle cx="130" cy="101" r="2.5" fill="#fff"/>',
-      '<g class="tr-shades"><rect x="58" y="94" width="36" height="20" rx="8" fill="#14141a"/><rect x="106" y="94" width="36" height="20" rx="8" fill="#14141a"/>'
-      + '<path d="M94 102 H106" stroke="#14141a" stroke-width="4"/><path d="M64 99 l12 -3 M112 99 l12 -3" stroke="#fff" stroke-width="2.5" opacity=".7"/></g>');
+    .replace('<g class="tr-pupils"><circle cx="78" cy="99" r="3.2" fill="#111"/><circle cx="122" cy="99" r="3.2" fill="#111"/></g>',
+      '<g class="tr-shades"><rect x="58" y="88" width="38" height="22" rx="9" fill="#14141a"/><rect x="104" y="88" width="38" height="22" rx="9" fill="#14141a"/>'
+      + '<path d="M96 96 H104" stroke="#14141a" stroke-width="4"/><path d="M64 94 l12 -3 M110 94 l12 -3" stroke="#fff" stroke-width="2.5" opacity=".7"/></g>');
 }
 function trPalmImpact(cx, cy){ // лето: трещины + листья + кокосы сыпятся
   coconutCrack(cx, cy, true);
@@ -1329,13 +1352,44 @@ function trollAttack(){
   if (!fromLeft){ troll.style.transform = 'scaleX(-1)'; cannon.style.transform = 'scaleX(-1)'; }
   const barrel = cannon.querySelector('.tr-barrel'), wheels = cannon.querySelectorAll('.tr-wheel');
   const anims = [];
-  // 1) выезд: тролль выходит, пушка выкатывается, колёса крутятся
-  anims.push(scene.animate([{transform:`translateX(${sgn*120}%)`},{transform:'translateX(0)'}], {duration:900, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards'}));
-  wheels.forEach(w => w.animate([{transform:'rotate(0)'},{transform:`rotate(${-sgn*540}deg)`}], {duration:900, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards'}));
-  troll.querySelector('.tr-body').animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}], {duration:300, iterations:3});
-  trRoll(0.9);
+  // 1) откуда выезжает: из-за края окна, из-под формы теста или снизу по центру экрана
+  const card = document.querySelector('.quiz');
+  const sh = scene.offsetHeight, sw = scene.offsetWidth;
+  const cr = card ? card.getBoundingClientRect() : null;
+  const modes = ['side'];
+  if (cr && cr.height > sh*0.75 && cr.top > 40 && cr.top < H*0.7) modes.push('form', 'form');
+  modes.push('bottom');
+  const mode = modes[Math.floor(Math.random()*modes.length)];
+  scene.dataset.mode = mode;
+  let enterKF, exitKF;
+  const walk = (dir) => [{transform:`translate(${dir*40}px,0)`},{transform:'translate(0,0)'}];
+  if (mode === 'side'){
+    enterKF = [{transform:`translateX(${sgn*120}%)`},{transform:`translateX(${-sgn*3}%)`, offset:.85},{transform:'translateX(0)'}];
+    exitKF = [{transform:'translateX(0)'},{transform:`translateX(${sgn*125}%)`}];
+  } else {
+    // центрируем по горизонтали
+    scene.style.left = Math.max(0, Math.min(W - sw, W/2 - sw/2)) + 'px'; scene.style.right = 'auto';
+    if (mode === 'form'){
+      // прячемся ЗА карточкой теста и выезжаем вверх из-за её верхнего края
+      card.style.position = 'relative'; card.style.zIndex = '5'; scene.style.zIndex = '4';
+      const visibleBottom = cr.top + sh*0.22;          // ноги остаются за формой
+      scene.style.bottom = 'auto'; scene.style.top = (visibleBottom - sh) + 'px';
+      const hidden = sh*1.05;
+      enterKF = [{transform:`translate(${sgn*30}px,${hidden}px)`},{transform:`translate(${sgn*30}px,-12px)`, offset:.7},{transform:`translate(${sgn*30}px,0)`, offset:.8},{transform:'translate(0,0)'}];
+      exitKF = [{transform:'translate(0,0)'},{transform:'translate(0,-10px)', offset:.2},{transform:`translate(0,${hidden}px)`}];
+    } else { // bottom: поднимается из-под нижнего края экрана по центру и делает пару шагов
+      enterKF = [{transform:`translate(${sgn*40}px,110%)`},{transform:`translate(${sgn*40}px,-6%)`, offset:.65},{transform:`translate(${sgn*40}px,0)`, offset:.75},{transform:'translate(0,0)'}];
+      exitKF = [{transform:'translate(0,0)'},{transform:'translate(0,115%)'}];
+    }
+  }
+  anims.push(scene.animate(enterKF, {duration:1000, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards'}));
+  wheels.forEach(w => w.animate([{transform:'rotate(0)'},{transform:`rotate(${-sgn*540}deg)`}], {duration:1000, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards'}));
+  // идёт вразвалочку (недолго)
+  troll.querySelector('.tr-body').animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-7px) rotate(-4deg)'},{transform:'translateY(0) rotate(0)'},{transform:'translateY(-7px) rotate(4deg)'},{transform:'translateY(0) rotate(0)'}], {duration:500, iterations:2});
+  scene._exitKF = exitKF;
+  trRoll(1.0);
   // 2) наводка ствола
-  setTimeout(() => barrel.animate([{transform:'rotate(0)'},{transform:'rotate(-28deg)'}], {duration:400, easing:'ease-out', fill:'forwards'}), 900);
+  setTimeout(() => barrel.animate([{transform:'rotate(0)'},{transform:'rotate(-28deg)'}], {duration:400, easing:'ease-out', fill:'forwards'}), 1000);
   // 3) выстрел ёлкой
   setTimeout(() => {
     trBoom();
@@ -1370,15 +1424,18 @@ function trollAttack(){
       tree.remove();
       summer ? trPalmImpact(tx, ty) : trTreeImpact(tx, ty, false);
       // 5) тролль ликует: шире ухмылка, пляшет, машет руками
-      troll.querySelector('.tr-grin').animate([{transform:'scale(1)'},{transform:'scale(1.25)'}], {duration:200, fill:'forwards', transformOrigin:'100px 140px'});
-      troll.querySelector('.tr-grin').style.transformOrigin = '100px 140px';
-      troll.querySelector('.tr-eyeL').setAttribute('d','M66 104 Q76 112 88 104'); troll.querySelector('.tr-eyeR').setAttribute('d','M112 104 Q124 112 134 104');
+      // ухмылка становится ещё шире, челюсть ходит в такт смеху, зрачки сужаются
+      troll.querySelector('.tr-grin').animate([{transform:'scale(1)'},{transform:'scale(1.18,1.25)'}], {duration:220, fill:'forwards'});
+      troll.querySelector('.tr-jaw').animate([{transform:'translateY(0)'},{transform:'translateY(9px)'},{transform:'translateY(0)'}], {duration:170, iterations:14, delay:150});
+      const pup = troll.querySelector('.tr-pupils');
+      if (pup){ pup.style.transformBox = 'fill-box'; pup.querySelectorAll('circle').forEach(c => c.setAttribute('r','2'));
+        pup.animate([{transform:'translate(0,0)'},{transform:'translate(1.5px,-1px)'},{transform:'translate(-1.5px,1px)'},{transform:'translate(0,0)'}], {duration:120, iterations:20}); }
       troll.querySelector('.tr-armL').animate([{transform:'rotate(0)'},{transform:'rotate(120deg)'},{transform:'rotate(40deg)'},{transform:'rotate(130deg)'},{transform:'rotate(0)'}], {duration:700, iterations:3});
       troll.querySelector('.tr-armR').animate([{transform:'rotate(0)'},{transform:'rotate(-130deg)'},{transform:'rotate(-40deg)'},{transform:'rotate(-120deg)'},{transform:'rotate(0)'}], {duration:700, iterations:3});
       troll.querySelector('.tr-body').animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-18px) rotate(-6deg)'},{transform:'translateY(0) rotate(0)'},{transform:'translateY(-18px) rotate(6deg)'},{transform:'translateY(0) rotate(0)'}],
         {duration:700, iterations:3, easing:'ease-in-out'});
       troll.querySelector('.tr-head').animate([{transform:'rotate(0)'},{transform:'rotate(10deg)'},{transform:'rotate(-10deg)'},{transform:'rotate(0)'}], {duration:500, iterations:4});
-      trLaugh();
+      trLaugh(); setTimeout(trLaugh, 1250);
       // 6) «You are noob )»
       setTimeout(() => {
         const tb = troll.getBoundingClientRect();
@@ -1394,12 +1451,12 @@ function trollAttack(){
       }, 700);
       // 7) уходят
       setTimeout(() => {
-        scene.animate([{transform:'translateX(0)'},{transform:`translateX(${sgn*125}%)`}], {duration:700, easing:'ease-in', fill:'forwards'});
+        scene.animate(scene._exitKF, {duration:750, easing:'ease-in', fill:'forwards'});
         wheels.forEach(w => w.animate([{transform:'rotate(0)'},{transform:`rotate(${sgn*400}deg)`}], {duration:700, fill:'forwards'}));
-        setTimeout(() => { scene.remove(); trollBusy = false; }, 720);
+        setTimeout(() => { scene.remove(); trollBusy = false; const c = document.querySelector('.quiz'); if (c){ c.style.zIndex = ''; } }, 770);
       }, 3000);
     }, 740);
-  }, 1350);
+  }, 1450);
 }
 function trTreeImpact(cx, cy, summer){
   coconutCrack(cx, cy, true);     // трещины на «стекле»

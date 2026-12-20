@@ -717,6 +717,8 @@ function expandAll(open){ document.querySelectorAll('#list .card').forEach(c => 
 
 /* ===== ИИ-помощник (Groq · Qwen) — отвечает только по статьям сайта ===== */
 let aiChat = [], aiDraft = '', aiBusy = false;
+// На Vercel ИИ живёт рядом (/api/ask). На зеркале (Beget и др.) вопросы уходят на Vercel.
+const AI_URL = /\.vercel\.app$/i.test(location.hostname) ? '/api/ask' : 'https://sahpnovarp.vercel.app/api/ask';
 const AI_EXAMPLES = ['Сколько звёзд за угон гос. машины?', 'Кто может выдать выговор?', 'Штраф за ложный вызов?', 'Сроки погашения строгого выговора?'];
 function aiAnswerHtml(m){
   const map = {}; (m.sources||[]).forEach(s => map[s.ref] = s.id);
@@ -750,11 +752,11 @@ async function aiAsk(text){
   aiBusy = true; aiDraft = '';
   const m = {q, loading:true}; aiChat.push(m); render();
   try {
-    const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
+    const r = await fetch(AI_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
     let j = {}; try { j = await r.json(); } catch(e) {}
     if (!r.ok) { m.error = j.error || ('Ошибка '+r.status); m.sources = j.sources; }
     else { m.answer = j.answer; m.sources = j.sources; }
-  } catch(e) { m.error = 'Нет связи с сервером. ИИ работает только на сайте (Vercel), а не в файле на компьютере.'; }
+  } catch(e) { m.error = location.protocol === 'file:' ? 'ИИ работает только на сайте, а не в файле на компьютере.' : 'ИИ сейчас недоступен из твоей сети. Законы, тест и всё остальное работают как обычно.'; }
   m.loading = false; aiBusy = false;
   if (curTab === 'ai') { render(); const el = document.getElementById('aiIn'); if (el) el.focus(); }
 }

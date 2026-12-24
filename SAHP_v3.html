@@ -385,33 +385,101 @@ let qzSeen = {};
 try { qzSeen = JSON.parse(localStorage.getItem('sahp-quiz-seen') || '{}'); } catch(e) {}
 function qzSaveSeen(){ try { localStorage.setItem('sahp-quiz-seen', JSON.stringify(qzSeen)); } catch(e) {} }
 
+// Разбор статьи на части: «ч. 1 …» (УК, АК) или «9.2. …» (ДК), у каждой своё наказание и звёзды
+const QZ_PEN_RE = /^(Наказание|Санкция)\s*[:.]?\s*/i;
+function qzClean(t){
+  t = t.replace(/^[★\s]+/,'').replace(/^\[[^\]]*\]\.?\s*/,'').replace(/\s+/g,' ').trim().replace(/[,;:]\s*$/,'');
+  return t.length > 230 ? t.slice(0,227).replace(/\s\S*$/,'')+'…' : t;
+}
+function qzPenText(l){
+  let t = l.replace(QZ_PEN_RE,'').replace(/\s*\(См\.[^)]*\)\.?/i,'');
+  t = t.split(/\.\s+(?=[А-ЯA-Z])/)[0];                       // только первое предложение
+  t = t.replace(/,?\s*(и,?\s*)?по усмотрению[\s\S]*$/i,'').replace(/\s+по правилам (пункта|статьи)[\s\S]*$/i,'');
+  return t.replace(/\.\s*$/,'').trim();
+}
+function qzParts(a){
+  const parts = []; let cur = null;
+  const isHead = l => /^ч\.\s*\d+/i.test(l) || (a.code==='dk_osob' || a.code==='dk_obsch') && /^\d+\.\d+(\.\d+)?\.?\s/.test(l);
+  for (const raw of a.body){
+    const l = String(raw||'').trim();
+    if (!l || l.indexOf('@IMG|')===0) continue;
+    if (QZ_PEN_RE.test(l)){ if (cur && !cur.pen) cur.pen = qzPenText(l); else if (!cur){ cur = {label:'', text:'', pen:qzPenText(l), stars:[]}; parts.push(cur); } continue; }
+    if (/^(Примечание|Комментарий|Пояснение|Исключение)/i.test(l)){ cur = null; continue; }
+    if (isHead(l)){
+      let label, text;
+      const m1 = l.match(/^ч\.\s*(\d+(?:\.\d+)?)\s*(.*)$/i);
+      if (m1){ label = 'ч. '+m1[1]; text = m1[2]; }
+      else { const m2 = l.match(/^(\d+\.\d+(?:\.\d+)?)\.?\s+(.*)$/); label = m2[1]; text = m2[2]; }
+      const st = (text.match(/^[★]+/)||[])[0];
+      cur = {label, text:qzClean(text), pen:'', stars: st ? [st] : []}; parts.push(cur); continue;
+    }
+    if (cur && !cur.pen && cur.text.length < 60) cur.text = qzClean(cur.text+' '+l);
+    else if (!cur && !parts.length){ const st=(l.match(/^[★]+/)||[])[0]; cur = {label:'', text:qzClean(l), pen:'', stars: st?[st]:[]}; parts.push(cur); }
+  }
+  // если в статье одна часть без своих звёзд — берём звёзды статьи
+  const own = (a.stars||[]).filter(s => STAR_RE.test(s));
+  parts.forEach(pt => { if (!pt.stars.length && own.length===1 && parts.length===1) pt.stars = own; });
+  return parts;
+}
+const qzKindOf = p => /лишени[ея] свободы/i.test(p) ? 'jail' : /штраф/i.test(p) ? 'fine' : 'other';
+function qzPickPen(correct, pool){
+  const norm = x => x.toLowerCase().replace(/[\s.$]/g,'');
+  const same = pool.filter(x => qzKindOf(x)===qzKindOf(correct));
+  const src = same.length >= 6 ? same : pool;
+  const seen = new Set([norm(correct)]), others = [];
+  for (const x of shuffle(src.slice())){ const n = norm(x); if (seen.has(n)) continue; seen.add(n); others.push(x); if (others.length===3) break; }
+  return others.length < 3 ? null : shuffle([correct, ...others]);
+}
+
 function buildQuestions(){
   const arts = DATA.filter(it => it.t==='art' && /^\d/.test(it.num) && (it.code!=='ust' || QUIZ_UST_SECTIONS.includes(ustSection(it.num))));
-  const byCode = {};
-  arts.forEach(a => (byCode[a.code] = byCode[a.code] || []).push(a));
-  const penPool = {};
-  arts.forEach(a => { const p = qzPen(a); if (p) (penPool[a.code] = penPool[a.code] || []).push(p); });
   const cand = [];
-  arts.forEach(a => {
-    const d = qzDesc(a);
-    if (d.length < 8) return;
-    const ref = CODE_SHORT[a.code]+' '+a.num;
-    // 1) какая статья
-    const nums = (byCode[a.code]||[]).map(x => CODE_SHORT[x.code]+' '+x.num);
-    const o1 = qzPick(ref, nums, 3);
-    if (o1) cand.push({id:'find:'+a.id, art:a.id, kind:a.code==='ust'?'Устав · найди пункт':'Найди статью', q:(a.code==='ust'?'Какой пункт Устава: «':'Какая статья: «')+d+'»?', opts:o1, ans:ref});
-    // 2) наказание
-    const p = qzPen(a);
-    if (p && penPool[a.code]){
-      const o2 = qzPick(p, penPool[a.code], 3);
-      if (o2) cand.push({id:'pen:'+a.id, art:a.id, kind:'Наказание', q:'Какое наказание по '+ref+': «'+d+'»?', opts:o2, ans:p});
+  const refs = {}, pens = {};
+  const info = arts.map(a => {
+    const parts = a.code==='ust' ? [] : qzParts(a);
+    const title = qzDesc(a);
+    const short = CODE_SHORT[a.code];
+    const isDk = a.code==='dk_osob' || a.code==='dk_obsch';
+    parts.forEach(pt => {
+      pt.ref = isDk && pt.label ? short+' '+pt.label : short+' '+a.num+(pt.label ? ' '+pt.label : '');
+      (refs[a.code] = refs[a.code] || []).push(pt.ref);
+      if (pt.pen) (pens[a.code] = pens[a.code] || []).push(pt.pen);
+    });
+    (refs['art:'+a.code] = refs['art:'+a.code] || []).push(short+' '+a.num);
+    return {a, parts, title, short, isDk};
+  });
+  info.forEach(({a, parts, title, short, isDk}) => {
+    if (title.length < 6) return;
+    const aref = short+' '+a.num;
+    const head = isDk ? '«'+title+'»' : aref+' «'+title+'»';
+    // 1) найди статью по названию (не для ДК: там статьи — целые темы)
+    if (!isDk){
+      const o1 = qzPick(aref, refs['art:'+a.code]||[], 3);
+      if (o1) cand.push({id:'find:'+a.id, art:a.id, kind:a.code==='ust'?'Устав · найди пункт':'Найди статью',
+        q:(a.code==='ust'?'Какой пункт Устава: «':'Какая статья: «')+title+'»?', opts:o1, ans:aref});
     }
-    // 3) уровень розыска
-    const st = (a.stars||[]).filter(s => STAR_RE.test(s));
-    if (st.length === 1){
-      const o3 = qzPick(st[0], ['★','★★','★★★','★★★★','★★★★★'], 3);
-      if (o3) cand.push({id:'star:'+a.id, art:a.id, kind:'Уровень розыска', q:'Сколько звёзд розыска по '+ref+': «'+d+'»?', opts:o3, ans:st[0]});
-    }
+    parts.forEach(pt => {
+      if (!pt.text || pt.text.length < 12) return;
+      const what = pt.label ? head+', '+(isDk?'п. ':'')+pt.label : head;
+      // 2) наказание за конкретную часть
+      if (pt.pen && pens[a.code]){
+        const o2 = qzPickPen(pt.pen, pens[a.code]);
+        if (o2) cand.push({id:'pen:'+a.id+':'+pt.label, art:a.id, kind:'Наказание',
+          q:what+':\n«'+pt.text+'»\n'+(isDk?'Какая санкция за нарушение?':'Какое наказание?'), opts:o2, ans:pt.pen});
+      }
+      // 3) звёзды розыска за конкретную часть
+      if (pt.stars.length===1){
+        const o3 = qzPick(pt.stars[0], ['★','★★','★★★','★★★★','★★★★★'], 3);
+        if (o3) cand.push({id:'star:'+a.id+':'+pt.label, art:a.id, kind:'Уровень розыска',
+          q:what+':\n«'+pt.text+'»\nСколько звёзд розыска?', opts:o3, ans:pt.stars[0]});
+      }
+      // 4) какая статья и часть описывают деяние
+      if (pt.pen && (parts.length > 1 || isDk)){
+        const o4 = qzPick(pt.ref, refs[a.code]||[], 3);
+        if (o4 && !/^То же/i.test(pt.text)) cand.push({id:'part:'+a.id+':'+pt.label, art:a.id, kind:isDk?'Найди пункт ДК':'Найди статью и часть',
+          q:'Какая норма: «'+pt.text+'»?', opts:o4, ans:pt.ref});
+      }
+    });
   });
   // группа «Устав» (разделы 2, 5, 7) и группа «Законы»
   const ust = ustQuestions().concat(cand.filter(q => q.art.startsWith('ust:')));

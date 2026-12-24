@@ -1,0 +1,8 @@
+{
+  "name": "sahp",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','SAHP_v3.html'])fs.copyFileSync('SAHP_v3.html','dist/'+f);console.log('ok: dist/index.html')\""
+  }
+}

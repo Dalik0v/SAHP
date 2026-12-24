@@ -153,8 +153,19 @@ const SYSTEM = `Ты — помощник сотрудников SAHP (доро�
 - Если во фрагментах нет ответа, ответь ровно: «На сайте этого нет. Уточни вопрос или найди статью через поиск.»
 - Не давай советов вне законов сервера и не обсуждай реальные законы.`;
 
+// С каких сайтов можно обращаться к ИИ (зеркала на Tuqo/Beget и сам Vercel)
+const ALLOWED_ORIGINS = [/^https?:\/\/[a-z0-9-]+\.tuqo\.(app|ru)$/i, /^https?:\/\/[a-z0-9-]+\.beget\.tech$/i, /^https?:\/\/([a-z0-9-]+\.)?vercel\.app$/i, /^https?:\/\/localhost(:\d+)?$/];
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  const origin = req.headers.origin || '';
+  if (ALLOWED_ORIGINS.some(re => re.test(origin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'Только POST' }); return; }
   if (!process.env.GROQ_API_KEY) { res.status(500).json({ error: 'ИИ не настроен: нет GROQ_API_KEY в Vercel.' }); return; }
 

@@ -1,8 +1,6 @@
+
 {
   "functions": {
-    "api/ask.js": {
-      "includeFiles": "*.html",
-      "maxDuration": 30
-    }
+    "api/ask.js": { "includeFiles": "*.html", "maxDuration": 30 }
   }
 }
